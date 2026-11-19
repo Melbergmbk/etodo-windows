@@ -54,26 +54,26 @@ public class FolderLayoutTests
     [Fact]
     public void YoutubeTemplateUsesChannelDisplayName()
     {
-        Assert.Equal("YouTube/%(channel,uploader|Bilinmeyen)s/Videolar/%(title).100B [%(id)s].%(ext)s",
+        Assert.Equal("YouTube/%(channel,uploader|Bilinmeyen).50B/Videolar/%(title).100B [%(id)s].%(ext)s",
             FolderLayout.YtDlpOutputTemplate(Request("https://www.youtube.com/watch?v=abc", new MediaFormat.Video(null))));
-        Assert.Equal("YouTube/%(channel,uploader|Bilinmeyen)s/Sesler/%(title).100B [%(id)s].%(ext)s",
+        Assert.Equal("YouTube/%(channel,uploader|Bilinmeyen).50B/Sesler/%(title).100B [%(id)s].%(ext)s",
             FolderLayout.YtDlpOutputTemplate(Request("https://www.youtube.com/shorts/abc", new MediaFormat.Audio(128))));
     }
 
     [Fact]
     public void HandleTemplatesPrefixAtOnlyWhenPresent()
     {
-        Assert.Equal("Instagram/%(channel&@{}|Bilinmeyen)s/Reels/%(title).100B [%(id)s].%(ext)s",
+        Assert.Equal("Instagram/%(channel&@{}|Bilinmeyen).50B/Reels/%(title).100B [%(id)s].%(ext)s",
             FolderLayout.YtDlpOutputTemplate(Request("https://www.instagram.com/reel/XYZ/", new MediaFormat.Video(null))));
-        Assert.Equal("X (Twitter)/%(uploader_id&@{}|Bilinmeyen)s/Gönderiler/%(title).100B [%(id)s].%(ext)s",
+        Assert.Equal("X (Twitter)/%(uploader_id&@{}|Bilinmeyen).50B/Gönderiler/%(title).100B [%(id)s].%(ext)s",
             FolderLayout.YtDlpOutputTemplate(Request("https://x.com/nasa/status/1", new MediaFormat.Video(null))));
-        Assert.Equal("TikTok/%(uploader&@{}|Bilinmeyen)s/Videolar/%(title).100B [%(id)s].%(ext)s",
+        Assert.Equal("TikTok/%(uploader&@{}|Bilinmeyen).50B/Videolar/%(title).100B [%(id)s].%(ext)s",
             FolderLayout.YtDlpOutputTemplate(Request("https://www.tiktok.com/@a/video/1", new MediaFormat.Video(null))));
     }
 
     [Fact]
     public void OtherSiteTemplate() =>
-        Assert.Equal("Diğer/vimeo.com/%(uploader,channel|Bilinmeyen)s/Videolar/%(title).100B [%(id)s].%(ext)s",
+        Assert.Equal("Diğer/vimeo.com/%(uploader,channel|Bilinmeyen).50B/Videolar/%(title).100B [%(id)s].%(ext)s",
             FolderLayout.YtDlpOutputTemplate(Request("https://www.vimeo.com/123", new MediaFormat.Video(null))));
 
     [Fact]

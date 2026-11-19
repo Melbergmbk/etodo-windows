@@ -162,6 +162,30 @@ public class ToolManagerTests : ManagerTestBase
         Assert.Single(f.Requested, u => u.AbsoluteUri == DenoApi);
     }
 
+    /// Bekleyen tek çağıran vazgeçse de kontrol biter; sonraki çağrı eski sonucu değil yeni kontrolü görür.
+    [Fact]
+    public async Task UpdateAllAfterAbandonedWaitChecksAgain()
+    {
+        var root = TempRoot(); var f = new FakeFetcher();
+        PublishDeno(f, "v1");
+        var hold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        f.BeforeGet = u => u.AbsoluteUri == DenoApi ? hold.Task : Task.CompletedTask;
+        var m = Manager(root, f, DenoRunner());
+        using var cts = new CancellationTokenSource();
+        var a = m.UpdateAllAsync(cts.Token);
+        await WaitFor(() => f.Requested.Any(u => u.AbsoluteUri == DenoApi));
+        cts.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => a);
+        hold.SetResult();
+        await WaitFor(() => m.LastCheck() is not null);
+        await Task.Delay(200);
+
+        f.BeforeGet = null;
+        PublishDeno(f, "v2");
+        Assert.Contains(ToolKind.Deno, await m.UpdateAllAsync(default));
+        Assert.Equal("v2", StatusOf(m, ToolKind.Deno).InstalledVersion);
+    }
+
     [Fact]
     public async Task NetworkFailureIsNoInternet()
     {

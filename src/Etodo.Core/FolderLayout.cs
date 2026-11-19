@@ -67,13 +67,14 @@ public static class FolderLayout
     }
 
     /// `&@{}` yalnız değer varsa "@" ekler; yoksa `|Bilinmeyen` düz kalır.
+    /// Kanal adı 50 baytla sınırlı: başlık sınırıyla birlikte Windows'un 260 karakterlik yol sınırının altında kalır.
     private static string ChannelTemplate(Platform p) => p switch
     {
-        Platform.YouTube => $"%(channel,uploader|{Unknown})s",
-        Platform.Instagram => $"%(channel&@{{}}|{Unknown})s",
-        Platform.X => $"%(uploader_id&@{{}}|{Unknown})s",
-        Platform.TikTok => $"%(uploader&@{{}}|{Unknown})s",
-        _ => $"%(uploader,channel|{Unknown})s",
+        Platform.YouTube => $"%(channel,uploader|{Unknown}).50B",
+        Platform.Instagram => $"%(channel&@{{}}|{Unknown}).50B",
+        Platform.X => $"%(uploader_id&@{{}}|{Unknown}).50B",
+        Platform.TikTok => $"%(uploader&@{{}}|{Unknown}).50B",
+        _ => $"%(uploader,channel|{Unknown}).50B",
     };
 
     public static string YtDlpOutputTemplate(DownloadRequest r)

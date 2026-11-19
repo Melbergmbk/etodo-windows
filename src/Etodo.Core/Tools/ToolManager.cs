@@ -199,9 +199,15 @@ public sealed class ToolManager
     public async Task<IReadOnlyList<ToolKind>> UpdateAllAsync(CancellationToken ct)
     {
         Task<IReadOnlyList<ToolKind>> task;
-        lock (_gate) task = _updateTask ??= Task.Run(RunUpdateAllAsync);
-        try { return await task.WaitAsync(ct); }
-        finally { lock (_gate) if (_updateTask == task && task.IsCompleted) _updateTask = null; }
+        lock (_gate) task = _updateTask ??= Task.Run(RunSharedUpdateAsync);
+        return await task.WaitAsync(ct);
+    }
+
+    /// Paylaşılan iş kendini bitince temizler; bekleyenler vazgeçse bile sonraki çağrı yeni kontrol başlatır.
+    private async Task<IReadOnlyList<ToolKind>> RunSharedUpdateAsync()
+    {
+        try { return await RunUpdateAllAsync(); }
+        finally { lock (_gate) _updateTask = null; }
     }
 
     private async Task<IReadOnlyList<ToolKind>> RunUpdateAllAsync()

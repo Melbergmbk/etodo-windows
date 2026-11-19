@@ -43,7 +43,7 @@ public class CommandBuilderTests
         Assert.True(ContainsRun(a, "--progress-template",
             "download:MI|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s"));
         Assert.True(ContainsRun(a, "-P", Root));
-        Assert.True(ContainsRun(a, "-o", "YouTube/%(channel,uploader|Bilinmeyen)s/Videolar/%(title).100B [%(id)s].%(ext)s"));
+        Assert.True(ContainsRun(a, "-o", "YouTube/%(channel,uploader|Bilinmeyen).50B/Videolar/%(title).100B [%(id)s].%(ext)s"));
         Assert.Contains("--windows-filenames", a);
     }
 
@@ -148,7 +148,7 @@ public class CommandBuilderTests
     [Fact]
     public void InstagramReelOutputTemplate() =>
         Assert.True(ContainsRun(CommandBuilder.YtDlpArguments(Request(Site.Instagram, new MediaFormat.Video(null)), Tools),
-            "-o", "Instagram/%(channel&@{}|Bilinmeyen)s/Reels/%(title).100B [%(id)s].%(ext)s"));
+            "-o", "Instagram/%(channel&@{}|Bilinmeyen).50B/Reels/%(title).100B [%(id)s].%(ext)s"));
 
     [Fact]
     public void BrowserNamesAndFirefoxIsDefault()

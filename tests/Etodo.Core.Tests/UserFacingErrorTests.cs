@@ -101,6 +101,17 @@ public class UserFacingErrorTests
     public void DpapiFailureOnEdgeIsLocked() =>
         Assert.Equal(ErrorKind.ChromiumCookiesLocked, Classify("ERROR: Failed to decrypt with DPAPI. See https://github.com/yt-dlp/yt-dlp/issues/10927", Browser.Edge).Kind);
 
+    /// gallery-dl (Instagram /p/ gönderileri) kilitli Chromium çerez dosyasını kendi sözleriyle bildirir.
+    [Theory]
+    [InlineData(@"[gallery-dl][error] PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\Users\Ali\AppData\Local\Google\Chrome\User Data\Default\Network\Cookies'")]
+    [InlineData(@"[gallery-dl][error] PermissionError: [Errno 13] Permission denied: 'C:\Users\Ali\AppData\Local\Microsoft\Edge\User Data\Default\Network\Cookies'")]
+    [InlineData("[gallery-dl][error] OperationalError: unable to open database file (cookies)")]
+    public void GalleryDlChromiumCookieLockIsExplained(string stderr)
+    {
+        Assert.Equal(ErrorKind.ChromiumCookiesLocked, Classify(stderr, Browser.Chrome).Kind);
+        Assert.NotEqual(ErrorKind.ChromiumCookiesLocked, Classify(stderr, Browser.Firefox).Kind);
+    }
+
     [Fact]
     public void AgeRestricted()
     {

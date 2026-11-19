@@ -49,7 +49,7 @@ public sealed record UserFacingError(ErrorKind Kind, Browser? Browser = null, st
         UserFacingError With(ErrorKind k) => new(k, browser);
 
         if (browser.IsChromium() && (Has("could not copy chrome cookie database", "failed to decrypt with dpapi", "app-bound")
-                                     || (Has("v20") && Has("cookie"))))
+                                     || (Has("cookie") && Has("v20", "winerror 32", "permission denied", "unable to open database"))))
             return With(ErrorKind.ChromiumCookiesLocked);
         if (Regex.IsMatch(text, "(could not|unable to) find .* cookies database"))
             return With(ErrorKind.BrowserCookiesUnavailable);
