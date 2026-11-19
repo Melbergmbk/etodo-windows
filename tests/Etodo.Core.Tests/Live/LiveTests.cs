@@ -30,7 +30,12 @@ public sealed class LiveTests(ITestOutputHelper output)
         var runner = new SystemProcessRunner();
         var manager = new ToolManager(Path.Combine(temp, "veri"), new HttpFetcher(), runner);
 
-        await manager.InstallMissingAsync((_, _) => { }, CancellationToken.None);
+        var current = ToolKind.Python;
+        try { await manager.InstallMissingAsync((k, _) => current = k, CancellationToken.None); }
+        catch (UserFacingException e)
+        {
+            Assert.Fail($"{current} kurulamadı: {e.Error.Kind}\n{e.Error.Details}\n{e.InnerException}");
+        }
         foreach (var s in manager.Status())
         {
             output.WriteLine($"{s.Kind.DisplayName()} {s.InstalledVersion} — {s.Source} (hazır: {s.IsReady})");
