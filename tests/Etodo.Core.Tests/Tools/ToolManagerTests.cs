@@ -150,8 +150,15 @@ public class ToolManagerTests : ManagerTestBase
     {
         var root = TempRoot(); var f = new FakeFetcher();
         PublishDeno(f, "v1");
+        var hold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        f.BeforeGet = u => u.AbsoluteUri == DenoApi ? hold.Task : Task.CompletedTask;
         var m = Manager(root, f, DenoRunner());
-        await Task.WhenAll(Task.Run(() => m.UpdateAllAsync(default)), Task.Run(() => m.UpdateAllAsync(default)));
+        var a = m.UpdateAllAsync(default);
+        await WaitFor(() => f.Requested.Any(u => u.AbsoluteUri == FfmpegApi));
+        await Task.Delay(50);
+        var b = m.UpdateAllAsync(default);
+        hold.SetResult();
+        await Task.WhenAll(a, b);
         Assert.Single(f.Requested, u => u.AbsoluteUri == DenoApi);
     }
 

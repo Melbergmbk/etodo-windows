@@ -8,6 +8,8 @@ public sealed class FakeFetcher : IHttpFetcher
     private readonly Dictionary<Uri, byte[]> _files = [];
     private readonly List<Uri> _requested = [];
     public Exception? Failure { get; set; }
+    /// Her istekten önce beklenir (eşzamanlılık testleri için).
+    public Func<Uri, Task>? BeforeGet { get; set; }
     public IReadOnlyList<Uri> Requested { get { lock (_files) return [.. _requested]; } }
 
     public void Set(string url, byte[] data) { lock (_files) _files[new Uri(url)] = data; }
@@ -23,7 +25,11 @@ public sealed class FakeFetcher : IHttpFetcher
         }
     }
 
-    public Task<byte[]> GetBytesAsync(Uri url, CancellationToken ct) => Task.FromResult(Get(url));
+    public async Task<byte[]> GetBytesAsync(Uri url, CancellationToken ct)
+    {
+        if (BeforeGet is { } hook) await hook(url);
+        return Get(url);
+    }
 
     public async Task DownloadAsync(Uri url, string destination, Action<double> progress, CancellationToken ct)
     {
