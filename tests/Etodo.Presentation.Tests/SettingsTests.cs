@@ -106,6 +106,8 @@ public class SettingsTests
         await WaitFor(() => s.IsBusy);
         Assert.Equal(new ToolSummary(SummaryTone.Busy, "Güncellemeler denetleniyor…", null), s.Summary);
         await s.UpdateNowAsync();
+        await WaitFor(() => k.Tools.UpdateCalls == 1);
+        await Task.Delay(50);
         Assert.Equal(1, k.Tools.UpdateCalls);
         k.Tools.Statuses = [.. k.Tools.Statuses.Select(x => x with { InstalledVersion = "2.0" })];
         gate.SetResult([ToolKind.YtDlp]);
