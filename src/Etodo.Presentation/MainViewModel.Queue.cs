@@ -207,6 +207,12 @@ public sealed partial class MainViewModel
     }
 
     /// Hata metninin başına eklenen sürüm bilgileri; kişisel veri (link, dosya adı) içermez.
+    /// Kopyalanan metin ekranda gösterilenle aynıdır; kullanıcı ne gönderdiğini görür.
+    public string ReportText(ShownError shown) =>
+        shown.DetailText.Length == 0 ? Diagnostics : Diagnostics + "\n\n" + shown.DetailText;
+
+    public void CopyReport(ShownError shown) => _platform.CopyText(ReportText(shown));
+
     public string Diagnostics
     {
         get

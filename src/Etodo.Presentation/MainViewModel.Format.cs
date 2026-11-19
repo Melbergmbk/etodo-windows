@@ -95,5 +95,7 @@ public sealed partial class MainViewModel
         base.OnPropertyChanged(e);
         if (e.PropertyName is { } name && FormatInputs.Contains(name))
             foreach (var output in FormatOutputs) base.OnPropertyChanged(new PropertyChangedEventArgs(output));
+        if (e.PropertyName is nameof(SetupKinds) or nameof(SetupProgress) or nameof(ToolsState))
+            base.OnPropertyChanged(new PropertyChangedEventArgs(nameof(SetupRows)));
     }
 }

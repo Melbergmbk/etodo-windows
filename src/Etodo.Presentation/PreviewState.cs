@@ -16,4 +16,8 @@ public abstract record PreviewState
 
 public enum ToolsState { Checking, Preparing, Ready, Failed }
 
-public sealed record ShownError(UserFacingError Error, string Details);
+public sealed record ShownError(UserFacingError Error, string Details)
+{
+    /// Araç çıktısı varsa o, yoksa hatanın kendi ayrıntısı.
+    public string DetailText => (Details.Length > 0 ? Details : Error.Details ?? "").Trim();
+}
