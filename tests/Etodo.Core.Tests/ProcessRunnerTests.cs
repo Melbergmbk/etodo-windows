@@ -30,7 +30,7 @@ public class ProcessRunnerTests
 
     private static async Task<int> FirstPid(List<string> lines)
     {
-        for (var i = 0; i < 50; i++)
+        for (var i = 0; i < 200; i++) // CI'da PowerShell'in ilk açılışı 5 sn'yi geçebiliyor.
         {
             // Windows'ta alt süreç (ping) aynı çıktıya yazar; pid ilk satır olmayabilir.
             lock (lines) foreach (var l in lines) if (int.TryParse(l.Trim(), out var pid)) return pid;
