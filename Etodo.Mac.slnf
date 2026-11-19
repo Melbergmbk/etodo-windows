@@ -1,0 +1,11 @@
+{
+  "solution": {
+    "path": "Etodo.sln",
+    "projects": [
+      "src/Etodo.Core/Etodo.Core.csproj",
+      "src/Etodo.Presentation/Etodo.Presentation.csproj",
+      "tests/Etodo.Core.Tests/Etodo.Core.Tests.csproj",
+      "tests/Etodo.Presentation.Tests/Etodo.Presentation.Tests.csproj"
+    ]
+  }
+}
