@@ -32,7 +32,8 @@ public class ProcessRunnerTests
     {
         for (var i = 0; i < 50; i++)
         {
-            lock (lines) if (lines.Count > 0 && int.TryParse(lines[0].Trim(), out var pid)) return pid;
+            // Windows'ta alt süreç (ping) aynı çıktıya yazar; pid ilk satır olmayabilir.
+            lock (lines) foreach (var l in lines) if (int.TryParse(l.Trim(), out var pid)) return pid;
             await Task.Delay(100);
         }
         throw new TimeoutException("pid gelmedi");
