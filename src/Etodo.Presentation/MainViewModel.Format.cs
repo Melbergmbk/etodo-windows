@@ -13,7 +13,7 @@ public sealed partial class MainViewModel
         [nameof(Preview), nameof(Site), nameof(Link), nameof(ToolsState), nameof(FormatKind), nameof(VideoHeight), nameof(AudioKbps)];
     private static readonly string[] FormatOutputs =
         [nameof(VideoChips), nameof(AudioChips), nameof(EstimateText), nameof(PlayerWarning), nameof(OffersSubtitles),
-         nameof(QualityIsOriginal), nameof(CanDownload)];
+         nameof(QualityIsOriginal), nameof(CanDownload), nameof(DownloadButtonText)];
 
     private void InitFormat()
     {

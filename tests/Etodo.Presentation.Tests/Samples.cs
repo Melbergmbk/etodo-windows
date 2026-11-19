@@ -36,6 +36,8 @@ internal static class Samples
 
     public static Kit Make(AppSettings? settings = null, Action<FakeToolManager>? tools = null)
     {
+        // Gerçek pencerede değişiklikler tek iş parçacığında sırayla işlenir; testte de sıralı kalsın diye bağlam yok.
+        SynchronizationContext.SetSynchronizationContext(null);
         var store = new MemorySettingsStore { Settings = settings ?? new AppSettings { DisclaimerAccepted = true } };
         var t = new FakeToolManager();
         tools?.Invoke(t);
