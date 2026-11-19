@@ -48,6 +48,15 @@ public static class FolderLayout
 
     public static string Root(string parent) => Path.Combine(parent, AppIdentity.FolderName);
 
+    /// Kayıt yeri ayarı Etodo klasörünün üst klasörüdür; Etodo (ya da eski MedyaIndirici) klasörünün kendisi seçildiyse bir üstü.
+    public static string ParentFolder(string? stored, string fallback)
+    {
+        if (string.IsNullOrEmpty(stored)) return fallback;
+        var trimmed = Path.TrimEndingDirectorySeparator(stored);
+        var name = Path.GetFileName(trimmed);
+        return name is "MedyaIndirici" or AppIdentity.FolderName ? Path.GetDirectoryName(trimmed) ?? fallback : trimmed;
+    }
+
     public static string KindFolder(Uri url, Platform platform, MediaFormat format)
     {
         if (format is MediaFormat.Audio) return "Sesler";

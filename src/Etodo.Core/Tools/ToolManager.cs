@@ -5,7 +5,7 @@ namespace Etodo.Core.Tools;
 
 /// Araçların kurulumu, güncellenmesi ve geri dönmesi. İndirme sürerken araç takası yapılmaz;
 /// aynı anda tek iş (kurulum, güncelleme ya da geri dönme) çalışır.
-public sealed class ToolManager
+public sealed class ToolManager : IToolManager
 {
     private readonly ToolInstaller _installer;
     private readonly IProcessRunner _runner;

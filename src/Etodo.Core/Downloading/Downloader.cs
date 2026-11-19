@@ -11,7 +11,7 @@ public abstract record FetchResult
     public sealed record Images : FetchResult;
 }
 
-public sealed class Downloader(IProcessRunner runner, ToolPaths tools, Func<Browser, Task<bool>>? beforeCookies = null)
+public sealed class Downloader(IProcessRunner runner, ToolPaths tools, Func<Browser, Task<bool>>? beforeCookies = null) : IDownloader
 {
     private static readonly Dictionary<string, string> NoEnv = [];
 

@@ -122,4 +122,27 @@ public class FolderLayoutTests
     [Fact]
     public void OtherGalleryDirectory() =>
         Assert.Equal(["Diğer", "flickr.com", "Bilinmeyen", "Gönderiler"], Directory("https://www.flickr.com/photos/a/1")[""]);
+
+    [Fact]
+    public void ParentFolderFallsBackWhenEmpty()
+    {
+        var fallback = Path.Combine(Path.GetTempPath(), "İndirilenler");
+        Assert.Equal(fallback, FolderLayout.ParentFolder(null, fallback));
+        Assert.Equal(fallback, FolderLayout.ParentFolder("", fallback));
+    }
+
+    [Fact]
+    public void ParentFolderStripsEtodo()
+    {
+        var downloads = Path.Combine(Path.GetTempPath(), "Ali", "Downloads");
+        Assert.Equal(downloads, FolderLayout.ParentFolder(Path.Combine(downloads, "Etodo"), "x"));
+        Assert.Equal(downloads, FolderLayout.ParentFolder(Path.Combine(downloads, "MedyaIndirici"), "x"));
+    }
+
+    [Fact]
+    public void ParentFolderKeepsOther()
+    {
+        var archive = Path.Combine(Path.GetTempPath(), "Arşiv");
+        Assert.Equal(archive, FolderLayout.ParentFolder(archive, "x"));
+    }
 }
