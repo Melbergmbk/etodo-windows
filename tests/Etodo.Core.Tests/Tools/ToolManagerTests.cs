@@ -190,8 +190,9 @@ public class ToolManagerTests : ManagerTestBase
         FakePython(root, V1);
         var m = Manager(root, new FakeFetcher(), PyRunner());
         Assert.Equal(Path.Combine(root, "tools", "python", V1, "python.exe"), m.Paths.YtDlp.Executable);
-        Assert.Equal(["-I", "-m", "yt_dlp"], m.Paths.YtDlp.PrefixArguments);
-        Assert.Equal(["-I", "-m", "gallery_dl"], m.Paths.GalleryDl.PrefixArguments);
+        // -I, PYTHONUTF8/PYTHONIOENCODING'i yok sayar; Türkçe yollar için UTF-8 komut satırından verilir.
+        Assert.Equal(["-I", "-X", "utf8", "-m", "yt_dlp"], m.Paths.YtDlp.PrefixArguments);
+        Assert.Equal(["-I", "-X", "utf8", "-m", "gallery_dl"], m.Paths.GalleryDl.PrefixArguments);
         Assert.Equal(m.Paths.YtDlp.Executable, m.Paths.GalleryDl.Executable);
         Assert.False(Directory.Exists(Path.Combine(root, "tools", "bin")));
     }

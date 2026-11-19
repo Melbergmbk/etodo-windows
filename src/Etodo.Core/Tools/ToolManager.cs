@@ -37,8 +37,8 @@ public sealed class ToolManager
 
     /// yt-dlp ve gallery-dl doğrudan Python modülü olarak çalışır (sarmalayıcı .cmd konsol penceresi açardı).
     public ToolPaths Paths => new(
-        new ToolCommand(PythonExe, ["-I", "-m", ToolKind.YtDlp.PythonModule()]),
-        new ToolCommand(PythonExe, ["-I", "-m", ToolKind.GalleryDl.PythonModule()]),
+        new ToolCommand(PythonExe, ["-I", "-X", "utf8", "-m", ToolKind.YtDlp.PythonModule()]),
+        new ToolCommand(PythonExe, ["-I", "-X", "utf8", "-m", ToolKind.GalleryDl.PythonModule()]),
         CurrentDir(ToolKind.Ffmpeg),
         Path.Combine(CurrentDir(ToolKind.Deno), "deno.exe"));
 
@@ -353,7 +353,7 @@ public sealed class ToolManager
     {
         try
         {
-            var r = await _runner.RunAsync(python ?? PythonExe, ["-I", "-m", kind.PythonModule(), "--version"], PythonEnv, _ => { }, ct);
+            var r = await _runner.RunAsync(python ?? PythonExe, ["-I", "-X", "utf8", "-m", kind.PythonModule(), "--version"], PythonEnv, _ => { }, ct);
             var v = r.Stdout.Trim();
             return r.ExitCode == 0 && v.Length > 0 ? v : null;
         }
