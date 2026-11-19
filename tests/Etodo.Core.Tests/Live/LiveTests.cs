@@ -55,8 +55,10 @@ public sealed class LiveTests(ITestOutputHelper output)
         var downloader = new Downloader(runner, paths);
         await DownloadsDirectMp4(downloader, Path.Combine(temp, "İndirilenler"));
         await DownloadsDirectMp4(downloader, Path.Combine(temp, "Çağrı Klasörü"));
-        var youTubeWorks = await TriesYouTube(downloader, Path.Combine(temp, "YouTube"));
-        await CancelLeavesNothingBehind(downloader, Path.Combine(temp, "İptal"), youTubeWorks);
+        // CI makinesinde tarayıcı yok: çerez sorusuna "hayır" denir, asıl hata (ör. bot kontrolü) görünür.
+        var noCookies = new Downloader(runner, paths, _ => Task.FromResult(false));
+        var youTubeWorks = await TriesYouTube(noCookies, Path.Combine(temp, "YouTube"));
+        await CancelLeavesNothingBehind(noCookies, Path.Combine(temp, "İptal"), youTubeWorks);
     }
 
     private async Task PrintVersion(string exe, string[] args)
