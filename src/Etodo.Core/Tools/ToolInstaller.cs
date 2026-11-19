@@ -130,10 +130,10 @@ public sealed class ToolInstaller(string root, IHttpFetcher fetcher, IProcessRun
     {
         var text = Encoding.UTF8.GetString(await fetcher.GetBytesAsync(a.ChecksumUrl, ct));
         var lines = text.Split('\n').Select(l => l.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).Where(p => p.Length > 0);
-        var line = a.Entry is null
-            ? lines.FirstOrDefault()
-            : lines.FirstOrDefault(p => p.Length >= 2 && p[1].TrimStart('*') == a.Entry);
-        var expected = line?[0].ToLowerInvariant();
+        // Tek dosyalık sağlama: deno Windows'ta PowerShell biçimi kullanıyor ("Hash : ABC…"); ilk 64 haneli özet alınır.
+        var expected = a.Entry is null
+            ? lines.SelectMany(p => p).FirstOrDefault(t => Regex.IsMatch(t, "^[0-9A-Fa-f]{64}$"))?.ToLowerInvariant()
+            : lines.FirstOrDefault(p => p.Length >= 2 && p[1].TrimStart('*') == a.Entry)?[0].ToLowerInvariant();
         if (expected is null || !Regex.IsMatch(expected, "^[0-9a-f]{64}$"))
             throw new ToolException(ToolError.ChecksumMissing, a.Entry ?? a.ChecksumUrl.AbsoluteUri);
         string actual;

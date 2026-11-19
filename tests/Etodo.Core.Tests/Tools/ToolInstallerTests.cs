@@ -51,6 +51,20 @@ public class ToolInstallerTests
         Assert.Empty(VersionDirs(i, ToolKind.Deno));
     }
 
+    /// deno'nun Windows sağlama dosyası PowerShell `Get-FileHash` çıktısı: CRLF, büyük harfli özet, "Hash :" satırı.
+    [Fact]
+    public async Task DenoPowerShellChecksumFormatIsAccepted()
+    {
+        var f = new FakeFetcher();
+        PublishDeno(f, "v1");
+        var data = await f.GetBytesAsync(new Uri(DenoUrl("v1")), default);
+        f.Set(DenoUrl("v1") + ".sha256sum",
+            $"\r\nAlgorithm : SHA256\r\nHash      : {Sha(data).ToUpperInvariant()}\r\nPath      : C:\\a\\deno\\deno\\target\\release\\deno-x86_64-pc-windows-msvc.zip\r\n\r\n");
+        var i = new ToolInstaller(TempRoot(), f, HealthRunner());
+        Assert.True(await Install(i, ToolKind.Deno, f));
+        Assert.Equal("v1", i.CurrentVersion(ToolKind.Deno));
+    }
+
     [Fact]
     public async Task InstallsVerifiesAndPointsCurrent()
     {
