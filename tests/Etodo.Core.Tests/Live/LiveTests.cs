@@ -70,7 +70,9 @@ public sealed class LiveTests(ITestOutputHelper output)
     private async Task DownloadsDirectMp4(Downloader d, string destination)
     {
         var request = new DownloadRequest(DirectMp4, Site.Other, new MediaFormat.Video(null), destination, Browser.Firefox);
-        var files = await d.DownloadAsync(request, _ => { }, CancellationToken.None);
+        IReadOnlyList<string> files = [];
+        try { files = await d.DownloadAsync(request, _ => { }, CancellationToken.None); }
+        catch (UserFacingException e) { Assert.Fail($"w3schools indirmesi düştü: {e.Error.Kind}\n{d.LastErrorOutput}"); }
         var mp4 = Assert.Single(files, f => f.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase));
         output.WriteLine($"İNDİRİLDİ {mp4} ({new FileInfo(mp4).Length} bayt)");
         Assert.True(new FileInfo(mp4).Length > 100_000);
