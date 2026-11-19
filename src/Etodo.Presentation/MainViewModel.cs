@@ -28,6 +28,7 @@ public sealed partial class MainViewModel : ObservableObject
         _makeDownloader = makeDownloader;
         _settings = store.Load();
         Destination = FolderLayout.ParentFolder(_settings.Destination, platform.DownloadsFolder);
+        InitDestination();
         InitFormat();
         InitQueue();
     }

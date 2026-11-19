@@ -28,7 +28,6 @@ public sealed partial class MainViewModel
         {
             if (!SetProperty(ref field, value)) return;
             if (!_applyingPreferredHeight && value is { } h) Change(s => s with { VideoHeight = h });
-            OnFormatChanged();
         }
     }
 
