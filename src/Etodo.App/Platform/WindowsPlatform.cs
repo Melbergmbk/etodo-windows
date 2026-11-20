@@ -9,7 +9,7 @@ using Microsoft.Win32;
 namespace Etodo.App.Platform;
 
 /// Pano, Dosya Gezgini, klasör seçici ve sistem bilgisi.
-public sealed class WindowsPlatform : IPlatform
+public sealed class WindowsPlatform : IPlatform, IDisposable
 {
     public string DownloadsFolder { get; } = KnownDownloads()
         ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
@@ -46,7 +46,29 @@ public sealed class WindowsPlatform : IPlatform
         return dialog.ShowDialog(Application.Current.MainWindow) == true ? dialog.FolderName : null;
     }
 
-    public void NotifyDone(IReadOnlyList<string> files) { }
+    private System.Windows.Forms.NotifyIcon? _tray;
+    private IReadOnlyList<string> _lastFiles = [];
+
+    /// Uygulama arkadayken bildirim alanından "İndirme bitti" balonu; tıklanınca dosya Dosya Gezgini'nde gösterilir.
+    public void NotifyDone(IReadOnlyList<string> files)
+    {
+        if (files.Count == 0) return;
+        _lastFiles = files;
+        if (_tray is null)
+        {
+            _tray = new System.Windows.Forms.NotifyIcon { Text = "Etodo" };
+            using (var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/Etodo.ico"))?.Stream)
+                if (stream is not null) _tray.Icon = new System.Drawing.Icon(stream);
+            _tray.BalloonTipClicked += (_, _) => Reveal(_lastFiles);
+            _tray.MouseClick += (_, _) => Application.Current.MainWindow?.Activate();
+        }
+        _tray.Visible = true;
+        var name = files.Count == 1 ? Path.GetFileName(files[0]) : $"{files.Count} dosya";
+        _tray.ShowBalloonTip(5000, "İndirme bitti", name, System.Windows.Forms.ToolTipIcon.None);
+    }
+
+    /// Çıkışta simge bildirim alanında asılı kalmasın.
+    public void Dispose() => _tray?.Dispose();
 
     public bool IsAppActive => Application.Current.Windows.OfType<Window>().Any(w => w.IsActive);
 

@@ -4,6 +4,8 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
+    <!-- Yalnız bildirim alanı simgesi (NotifyIcon) için; .NET'in parçası, ek paket değil. -->
+    <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <AssemblyName>Etodo</AssemblyName>
     <RootNamespace>Etodo.App</RootNamespace>
@@ -14,6 +16,11 @@
   <ItemGroup>
     <Resource Include="Assets\Etodo.png" />
     <Resource Include="Assets\Etodo.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
   </ItemGroup>
 
   <ItemGroup>

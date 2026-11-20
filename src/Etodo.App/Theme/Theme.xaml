@@ -448,6 +448,10 @@
                         <Trigger Property="ResizeMode" Value="CanMinimize">
                             <Setter TargetName="PART_Maximize" Property="Visibility" Value="Collapsed" />
                         </Trigger>
+                        <Trigger Property="ResizeMode" Value="NoResize">
+                            <Setter TargetName="PART_Maximize" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Minimize" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                         <Trigger Property="WindowState" Value="Maximized">
                             <Setter TargetName="PART_Maximize" Property="Content" Value="&#xE923;" />
                             <Setter TargetName="PART_Maximize" Property="AutomationProperties.Name" Value="Önceki boyut" />

@@ -24,14 +24,33 @@ public sealed class MainWindow : GlassWindow
         MinWidth = 564;
         SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        CaptionContent = new Button
+        var gear = new Button
         {
             Style = (Style)Application.Current.FindResource("Button.Icon"),
-            Content = new TextBlock { Text = "", Style = (Style)Application.Current.FindResource("Icon") },
-            ToolTip = "Ayarlar (Ctrl+,)",
+            Content = new TextBlock { Text = "\uE713", Style = (Style)Application.Current.FindResource("Icon") },
+            ToolTip = "Ayarlar",
         };
-        System.Windows.Automation.AutomationProperties.SetName((Button)CaptionContent, "Ayarlar");
+        System.Windows.Automation.AutomationProperties.SetName(gear, "Ayarlar menüsü");
+        gear.Click += (_, _) => OpenMenu(gear);
+        CaptionContent = gear;
+        // Ctrl+, Ayarlar'ı açar (Mac'teki ⌘, karşılığı).
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == System.Windows.Input.Key.OemComma && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control)
+            {
+                OpenSettings();
+                e.Handled = true;
+            }
+        };
+        Closing += OnClosing;
         Content = new RootView(model, screenshot);
+    }
+
+    /// İndirme sürerken kapatılırsa sorulur (Mac'teki çıkış uyarısı); evet denirse araçlar App.OnExit'te sonlandırılır.
+    private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (ForceFallback || !Model.IsBusy) return;
+        e.Cancel = !ConfirmDialog.Ask(this, "İndirme sürüyor", "Şimdi çıkarsan indirme yarım kalır.", "Çık", "Vazgeç");
     }
 
     private void OpenMenu(Button anchor)
