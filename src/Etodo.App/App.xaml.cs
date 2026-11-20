@@ -10,6 +10,8 @@ using Etodo.Core.Processes;
 using Etodo.Core.Tools;
 using Etodo.Presentation;
 using Etodo.Presentation.Settings;
+using Etodo.Presentation.Updates;
+using Etodo.App.Updates;
 
 namespace Etodo.App;
 
@@ -22,6 +24,7 @@ public partial class App : Application
     private WindowsPlatform? _platform;
     private Mutex? _instance;
     private EventWaitHandle? _showSignal;
+    private readonly CancellationTokenSource _life = new();
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -54,10 +57,14 @@ public partial class App : Application
         var platform = _platform = new WindowsPlatform();
         var main = _main = new MainViewModel(new JsonSettingsStore(root), platform, tools,
             (paths, before) => new Downloader(runner, paths, before));
-        var window = new MainWindow(main, settings: () => new SettingsViewModel(main, tools, platform, root));
+        // Duman denemesinde ağa çıkılmaz.
+        var updates = smoke ? null : new UpdateViewModel(main, new SparkleAppUpdater());
+        var window = new MainWindow(main, settings: () => new SettingsViewModel(main, tools, platform, root),
+            updates: updates, version: platform.AppVersion);
         window.Closed += (_, _) => Shutdown();
         MainWindow = window;
         window.Show();
+        if (updates is not null) _ = updates.BackgroundLoopAsync(TimeSpan.FromDays(1), _life.Token);
 
         // CI duman testi: pencere açılıp çizildiyse kendini kapatır.
         if (smoke)
@@ -91,6 +98,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _life.Cancel();
         _main?.Shutdown();
         // İndirme, kurulum ya da güncelleme sürerken kapanırsa araçlar arkada çalışmaya devam etmesin.
         ProcessRegistry.Shared.TerminateAll();

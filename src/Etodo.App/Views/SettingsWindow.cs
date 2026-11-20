@@ -13,13 +13,15 @@ public sealed class SettingsWindow : GlassWindow
         [("", "Genel"), ("", "Araçlar"), ("", "Gizlilik"), ("", "Hakkında")];
 
     private readonly SettingsViewModel _model;
+    private readonly Action? _openUpdates;
     private readonly ContentControl _page = new() { Focusable = false };
     private readonly List<RadioButton> _buttons = [];
     private readonly string _group = "Ayar" + Guid.NewGuid().ToString("N");
 
-    public SettingsWindow(SettingsViewModel model, int tab = 0, bool screenshot = false)
+    public SettingsWindow(SettingsViewModel model, int tab = 0, bool screenshot = false, Action? openUpdates = null)
     {
         _model = model;
+        _openUpdates = openUpdates;
         ForceFallback = screenshot;
         Title = "Etodo Ayarları";
         Width = 600;
@@ -54,6 +56,6 @@ public sealed class SettingsWindow : GlassWindow
         0 => new GeneralTab(_model),
         1 => new ToolsTab(_model),
         2 => new PrivacyTab(),
-        _ => new AboutTab(_model),
+        _ => new AboutTab(_model, _openUpdates),
     };
 }

@@ -12,7 +12,7 @@ namespace Etodo.App.Views.Settings;
 /// Hakkında: simge, sürüm, geliştiren, kullanım uyarısı ve açık kaynak listesi.
 public sealed class AboutTab : StackPanel
 {
-    public AboutTab(SettingsViewModel model)
+    public AboutTab(SettingsViewModel model, Action? openUpdates = null)
     {
         var icon = new Image
         {
@@ -33,8 +33,8 @@ public sealed class AboutTab : StackPanel
         var by = new StackPanel { Orientation = Orientation.Horizontal, Children = { badge, Ui.Text(About.Developer, "Text.Sub") } };
         Children.Add(Centered(by, 10));
 
-        // Uygulama güncellemesi kurulum aşamasında (NetSparkle) bağlanır; o zamana kadar düğme kapalı.
-        var updates = new Button { Content = "Güncellemeleri Kontrol Et…", IsEnabled = false, ToolTip = "Yakında" }.Styled("Button.Subtle");
+        var updates = new Button { Content = "Güncellemeleri Kontrol Et…", IsEnabled = openUpdates is not null }.Styled("Button.Subtle");
+        if (openUpdates is not null) updates.Click += (_, _) => openUpdates();
         Ui.AutomationName(updates, "Güncellemeleri Kontrol Et");
         Children.Add(Centered(updates, 12));
 

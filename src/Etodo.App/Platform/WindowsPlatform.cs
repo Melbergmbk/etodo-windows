@@ -87,8 +87,9 @@ public sealed class WindowsPlatform : IPlatform, IDisposable
         }
     }
 
-    public string AppVersion { get; } =
-        Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
+    /// "0.1.0 (7)"
+    public string AppVersion { get; } = Etodo.Presentation.Updates.AppUpdate.Format(
+        Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0");
 
     private static void Start(string exe, string args)
     {

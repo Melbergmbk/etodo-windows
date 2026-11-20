@@ -10,7 +10,10 @@
     <AssemblyName>Etodo</AssemblyName>
     <RootNamespace>Etodo.App</RootNamespace>
     <ApplicationIcon>Assets\Etodo.ico</ApplicationIcon>
-    <Version>0.1.0</Version>
+    <!-- Sürüm 0.1.0 + derleme numarası; NetSparkle dört parçalı sürümü karşılaştırır. CI: -p:BuildNumber=N -->
+    <BuildNumber Condition="'$(BuildNumber)' == ''">0</BuildNumber>
+    <Version>0.1.0.$(BuildNumber)</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,6 +28,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Etodo.Presentation\Etodo.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NetSparkleUpdater.SparkleUpdater" Version="3.1.0" />
   </ItemGroup>
 
 </Project>

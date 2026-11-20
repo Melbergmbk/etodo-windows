@@ -28,9 +28,12 @@ public static class ScreenshotRunner
                 try
                 {
                     var scene = await SampleStates.BuildAsync(name, Path.Combine(data, name + (dark ? "-koyu" : "-acik")));
-                    Window window = scene.Settings is { } settings
-                        ? new SettingsWindow(settings, scene.SettingsTab, screenshot: true)
-                        : new MainWindow(scene.Main, screenshot: true);
+                    Window window = scene switch
+                    {
+                        { Settings: { } settings } => new SettingsWindow(settings, scene.SettingsTab, screenshot: true),
+                        { Name: "Update-Dialog", Updates: { } u } => new UpdateWindow(u, "0.1.0 (6)", check: false, screenshot: true),
+                        _ => new MainWindow(scene.Main, screenshot: true, updates: scene.Updates),
+                    };
                     window.Left = -20000;
                     window.Top = 0;
                     window.ShowActivated = false;

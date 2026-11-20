@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using Etodo.App.Shell;
 using Etodo.App.Views;
 using Etodo.Presentation;
+using Etodo.Presentation.Updates;
 
 namespace Etodo.App;
 
@@ -13,10 +14,16 @@ public sealed class MainWindow : GlassWindow
 
     private readonly Func<SettingsViewModel>? _settings;
     private SettingsWindow? _settingsWindow;
+    private readonly UpdateViewModel? _updates;
+    private readonly string _version;
+    private UpdateWindow? _updateWindow;
 
-    public MainWindow(MainViewModel model, bool screenshot = false, Func<SettingsViewModel>? settings = null)
+    public MainWindow(MainViewModel model, bool screenshot = false, Func<SettingsViewModel>? settings = null,
+        UpdateViewModel? updates = null, string version = "")
     {
         _settings = settings;
+        _updates = updates;
+        _version = version;
         Model = model;
         ForceFallback = screenshot;
         Title = "Etodo";
@@ -32,7 +39,10 @@ public sealed class MainWindow : GlassWindow
         };
         System.Windows.Automation.AutomationProperties.SetName(gear, "Ayarlar menüsü");
         gear.Click += (_, _) => OpenMenu(gear);
-        CaptionContent = gear;
+        var caption = new StackPanel { Orientation = Orientation.Horizontal };
+        if (updates is not null) caption.Children.Add(new UpdateBadge(updates, () => OpenUpdates(check: updates.Available is null)));
+        caption.Children.Add(gear);
+        CaptionContent = caption;
         // Ctrl+, Ayarlar'ı açar (Mac'teki ⌘, karşılığı).
         PreviewKeyDown += (_, e) =>
         {
@@ -65,8 +75,8 @@ public sealed class MainWindow : GlassWindow
     {
         var open = new MenuItem { Header = "Ayarlar…", InputGestureText = "Ctrl+," };
         open.Click += (_, _) => OpenSettings();
-        // Uygulama güncellemesi kurulum aşamasında bağlanır.
-        var updates = new MenuItem { Header = "Güncellemeleri Kontrol Et…", IsEnabled = false };
+        var updates = new MenuItem { Header = "Güncellemeleri Kontrol Et…", IsEnabled = _updates is not null };
+        updates.Click += (_, _) => OpenUpdates(check: true);
         var menu = new ContextMenu { PlacementTarget = anchor, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, Items = { open, updates } };
         menu.IsOpen = true;
     }
@@ -83,8 +93,23 @@ public sealed class MainWindow : GlassWindow
         }
         var model = _settings();
         model.Refresh();
-        _settingsWindow = new SettingsWindow(model) { Owner = this };
+        _settingsWindow = new SettingsWindow(model, openUpdates: _updates is null ? null : () => OpenUpdates(check: true)) { Owner = this };
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;
         _settingsWindow.Show();
+    }
+
+    /// Tek güncelleme penceresi; `check` ise açılırken yeniden denetler.
+    public void OpenUpdates(bool check)
+    {
+        if (_updates is null) return;
+        if (_updateWindow is { } existing)
+        {
+            existing.Activate();
+            if (check) _ = _updates.CheckAsync(manual: true);
+            return;
+        }
+        _updateWindow = new UpdateWindow(_updates, _version, check) { Owner = this };
+        _updateWindow.Closed += (_, _) => _updateWindow = null;
+        _updateWindow.Show();
     }
 }

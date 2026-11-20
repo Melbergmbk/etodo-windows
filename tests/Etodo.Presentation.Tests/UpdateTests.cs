@@ -113,4 +113,11 @@ public class UpdateTests
         Assert.Equal(1, u.Checks);
         Assert.False(vm.IsChecking);
     }
+
+    [Fact]
+    public void DisplayVersionShowsBuildInParentheses()
+    {
+        Assert.Equal("0.1.0 (7)", new AppUpdate("0.1.0.7", null).DisplayVersion);
+        Assert.Equal("1.2.3", new AppUpdate("1.2.3", null).DisplayVersion);
+    }
 }
