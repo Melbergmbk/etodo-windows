@@ -32,6 +32,19 @@ public static class Formatting
 
     public static string Eta(double seconds) => Clock(seconds) + " kaldı";
 
+    /// İndirmeler listesindeki bitiş zamanı: "5 dakika önce", "dün", "3 Kasım".
+    public static string Ago(DateTimeOffset time, DateTimeOffset now)
+    {
+        var elapsed = now - time;
+        if (elapsed.TotalMinutes < 1) return "az önce";
+        if (elapsed.TotalHours < 1) return $"{(int)elapsed.TotalMinutes} dakika önce";
+        if (elapsed.TotalDays < 1) return $"{(int)elapsed.TotalHours} saat önce";
+        var days = (now.Date - time.ToOffset(now.Offset).Date).Days;
+        if (days <= 1) return "dün";
+        if (days < 7) return $"{days} gün önce";
+        return time.ToString("d MMMM", Tr);
+    }
+
     private static string Clock(double seconds)
     {
         var total = (int)Math.Round(seconds);

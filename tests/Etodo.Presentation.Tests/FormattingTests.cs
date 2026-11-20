@@ -36,4 +36,16 @@ public class FormattingTests
         Assert.Equal("0:45 kaldı", Formatting.Eta(45));
         Assert.Equal("2:30 kaldı", Formatting.Eta(150));
     }
+
+    [Fact]
+    public void RelativeTimes()
+    {
+        var now = new DateTimeOffset(2026, 11, 20, 15, 0, 0, TimeSpan.FromHours(3));
+        Assert.Equal("az önce", Formatting.Ago(now.AddSeconds(-20), now));
+        Assert.Equal("5 dakika önce", Formatting.Ago(now.AddMinutes(-5), now));
+        Assert.Equal("2 saat önce", Formatting.Ago(now.AddMinutes(-150), now));
+        Assert.Equal("dün", Formatting.Ago(now.AddHours(-26), now));
+        Assert.Equal("4 gün önce", Formatting.Ago(now.AddDays(-4), now));
+        Assert.Equal("3 Kasım", Formatting.Ago(now.AddDays(-17), now));
+    }
 }
