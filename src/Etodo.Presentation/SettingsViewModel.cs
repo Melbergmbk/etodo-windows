@@ -27,6 +27,9 @@ public sealed class SettingsViewModel : ObservableObject
         main.PropertyChanged += OnMainChanged;
     }
 
+    /// Hata şeridinin sorun bildirimi (tanı bilgisi) için.
+    public MainViewModel Main => _main;
+
     /// `%LOCALAPPDATA%\Etodo` (araçlar `tools` altında).
     public string Root { get; }
     public Func<DateTimeOffset> Now { get; init; } = () => DateTimeOffset.Now;

@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Etodo.App.Theme;
+using Etodo.App.Views;
 using Etodo.Presentation.Samples;
 
 namespace Etodo.App.Screenshots;
@@ -22,16 +23,19 @@ public static class ScreenshotRunner
         foreach (var dark in new[] { false, true })
         {
             ThemeManager.Apply(app, dark);
-            foreach (var name in SampleStates.Names.Where(Drawable))
+            foreach (var name in SampleStates.Names)
             {
                 try
                 {
                     var scene = await SampleStates.BuildAsync(name, Path.Combine(data, name + (dark ? "-koyu" : "-acik")));
-                    var window = new MainWindow(scene.Main, screenshot: true)
-                    {
-                        Left = -20000, Top = 0, ShowActivated = false, ShowInTaskbar = false,
-                        WindowStartupLocation = WindowStartupLocation.Manual,
-                    };
+                    Window window = scene.Settings is { } settings
+                        ? new SettingsWindow(settings, scene.SettingsTab, screenshot: true)
+                        : new MainWindow(scene.Main, screenshot: true);
+                    window.Left = -20000;
+                    window.Top = 0;
+                    window.ShowActivated = false;
+                    window.ShowInTaskbar = false;
+                    window.WindowStartupLocation = WindowStartupLocation.Manual;
                     window.Show();
                     await Settle();
                     Save(window, Path.Combine(output, $"{name}-{(dark ? "koyu" : "açık")}.png"));
@@ -47,9 +51,6 @@ public static class ScreenshotRunner
         if (failures.Count > 0) await File.WriteAllLinesAsync(Path.Combine(output, "hata.txt"), failures);
         return failures.Count == 0 ? 0 : 1;
     }
-
-    /// Ayarlar penceresi 9. görevde; o zamana kadar yalnız ana pencere durumları.
-    private static bool Drawable(string name) => !name.StartsWith("Settings-");
 
     private static async Task Settle()
     {

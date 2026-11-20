@@ -33,9 +33,11 @@ public partial class App : Application
         Directory.CreateDirectory(root);
         var runner = new SystemProcessRunner(ProcessRegistry.Shared);
         var tools = new ToolManager(root, new HttpFetcher(), runner);
-        _main = new MainViewModel(new JsonSettingsStore(root), new WindowsPlatform(), tools,
+        var platform = new WindowsPlatform();
+        _main = new MainViewModel(new JsonSettingsStore(root), platform, tools,
             (paths, before) => new Downloader(runner, paths, before));
-        var window = new MainWindow(_main);
+        var main = _main;
+        var window = new MainWindow(_main, settings: () => new SettingsViewModel(main, tools, platform, root));
         window.Closed += (_, _) => Shutdown();
         MainWindow = window;
         window.Show();
