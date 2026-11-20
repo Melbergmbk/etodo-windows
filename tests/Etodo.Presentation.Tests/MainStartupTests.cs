@@ -102,9 +102,13 @@ public class MainStartupTests
             t.Update = _ => Task.FromResult<IReadOnlyList<ToolKind>>([ToolKind.Ffmpeg]);
         });
         k = k with { Model = new MainViewModel(k.Store, k.Platform, k.Tools, (_, _) => k.Downloader) { ToastDuration = TimeSpan.FromMilliseconds(50) } };
+        // Yavaş makinede 50 ms'lik bildirim yoklamadan önce gelip gidebilir; görülen değerler kaydedilir.
+        var seen = new System.Collections.Concurrent.ConcurrentQueue<string?>();
+        k.Model.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.Toast)) seen.Enqueue(k.Model.Toast); };
         await k.Model.PrepareToolsAsync();
-        await WaitFor(() => k.Model.Toast is not null);
-        await WaitFor(() => k.Model.Toast is null);
+        await WaitFor(() => seen.Any(t => t is not null));
+        await WaitFor(() => k.Model.Toast is null && seen.Last() is null);
+        Assert.Equal("İndirme araçları güncellendi", seen.First(t => t is not null));
     }
 
     [Fact]
