@@ -53,6 +53,13 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string Destination { get; private set => SetProperty(ref field, value); }
 
+    /// Ayarlar tek yerden yazılır; güncelleme modeli son kontrolü buraya bırakır.
+    public DateTimeOffset? LastAppUpdateCheck
+    {
+        get => _settings.LastAppUpdateCheck;
+        set => Change(s => s with { LastAppUpdateCheck = value });
+    }
+
     public ShownError? Error { get; private set => SetProperty(ref field, value); }
 
     public string? Toast { get; private set => SetProperty(ref field, value); }

@@ -31,6 +31,10 @@ public class SampleStatesTests
             case "Error": Assert.NotNull(m.Error); break;
             case "History": Assert.Equal(3, m.History.Count); break;
             case "CookieNotice": Assert.NotNull(m.CookieNotice); break;
+            case "Update-Badge" or "Update-Dialog":
+                Assert.Equal(Etodo.Core.UpdateBadgeState.UpdateAvailable, scene.Updates!.Badge);
+                Assert.Equal("0.1.0.7", scene.Updates.Available!.Version);
+                break;
             default:
                 Assert.StartsWith("Settings-", name);
                 Assert.NotNull(scene.Settings);

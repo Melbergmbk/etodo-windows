@@ -3,11 +3,12 @@ using Etodo.Core;
 using Etodo.Core.Downloading;
 using Etodo.Core.Tools;
 using Etodo.Presentation.Settings;
+using Etodo.Presentation.Updates;
 
 namespace Etodo.Presentation.Samples;
 
 /// Ekran görüntüsü kipinde çizilen bir durum: ana pencere ya da Ayarlar'ın bir sekmesi.
-public sealed record SampleScene(string Name, MainViewModel Main, SettingsViewModel? Settings, int SettingsTab);
+public sealed record SampleScene(string Name, MainViewModel Main, SettingsViewModel? Settings, int SettingsTab, UpdateViewModel? Updates = null);
 
 /// Her ekran ve durum örnek veriyle; görünüm modeli gerçek akışla (sahte servislerle) o duruma getirilir.
 public static class SampleStates
@@ -16,7 +17,7 @@ public static class SampleStates
     [
         "Disclaimer", "Setup", "SetupFailed", "Empty", "Loading", "Preview", "PreviewAudio", "ManyQualities", "LongTitle",
         "Gallery", "Downloading", "Queued", "Error", "History", "CookieNotice",
-        "Settings-General", "Settings-Tools", "Settings-Privacy", "Settings-About",
+        "Settings-General", "Settings-Tools", "Settings-Privacy", "Settings-About", "Update-Badge", "Update-Dialog",
     ];
 
     public const string YouTube = "https://www.youtube.com/watch?v=k2Ln8sQ4pXo";
@@ -147,7 +148,13 @@ public static class SampleStates
             s.Refresh();
             tab = name switch { "Settings-Tools" => 1, "Settings-Privacy" => 2, "Settings-About" => 3, _ => 0 };
         }
-        return new SampleScene(name, main, s, tab);
+        UpdateViewModel? updates = null;
+        if (name.StartsWith("Update-"))
+        {
+            updates = new UpdateViewModel(main, new SampleAppUpdater());
+            await updates.CheckAsync(manual: false);
+        }
+        return new SampleScene(name, main, s, tab, updates);
     }
 
     private static async Task Preview(MainViewModel main, SampleDownloader downloader, MediaInfo info, string link = YouTube)

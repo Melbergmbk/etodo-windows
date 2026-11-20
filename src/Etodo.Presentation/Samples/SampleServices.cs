@@ -3,6 +3,7 @@ using Etodo.Core.Downloading;
 using Etodo.Core.Tools;
 using Etodo.Presentation.Platform;
 using Etodo.Presentation.Settings;
+using Etodo.Presentation.Updates;
 
 namespace Etodo.Presentation.Samples;
 
@@ -73,4 +74,12 @@ internal sealed class SampleDownloader : IDownloader
         await Task.Delay(Timeout.Infinite, ct);
         throw new InvalidOperationException();
     }
+}
+
+internal sealed class SampleAppUpdater : IAppUpdater
+{
+    public Task<AppUpdate?> CheckAsync(CancellationToken ct) =>
+        Task.FromResult<AppUpdate?>(new AppUpdate("0.1.0.7", "Instagram galerilerinde fotoğraf sırası düzeltildi.\nİndirme listesi daha hızlı açılıyor."));
+
+    public Task InstallAsync(AppUpdate update, IProgress<double> progress, CancellationToken ct) => Task.Delay(Timeout.Infinite, ct);
 }

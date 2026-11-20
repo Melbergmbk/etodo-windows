@@ -14,4 +14,6 @@ public sealed record AppSettings
     public bool Subtitles { get; init; }
     public string? Destination { get; init; }
     public IReadOnlyList<string> RecentFolders { get; init; } = [];
+    /// Uygulama güncellemesinin son başarılı kontrolü (rozetin "gecikti" hâli için).
+    public DateTimeOffset? LastAppUpdateCheck { get; init; }
 }
