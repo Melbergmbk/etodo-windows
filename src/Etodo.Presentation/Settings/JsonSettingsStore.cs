@@ -27,11 +27,19 @@ public sealed class JsonSettingsStore(string folder) : ISettingsStore
 
     public void SaveHistory(IReadOnlyList<DownloadRecord> history) => WriteAtomic(HistoryFile, DownloadHistory.Encode(history));
 
+    /// Yazılamazsa (disk dolu, izin yok) yalnız bu kayıt kaybolur; pencere çökmez.
     private void WriteAtomic(string file, byte[] data)
     {
-        Directory.CreateDirectory(folder);
         var tmp = Path.Combine(folder, $".{Path.GetFileName(file)}-{Guid.NewGuid():N}");
-        File.WriteAllBytes(tmp, data);
-        File.Move(tmp, file, overwrite: true);
+        try
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllBytes(tmp, data);
+            File.Move(tmp, file, overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            try { File.Delete(tmp); } catch (Exception d) when (d is IOException or UnauthorizedAccessException) { }
+        }
     }
 }

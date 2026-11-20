@@ -141,6 +141,9 @@ public sealed partial class MainViewModel
             files = await UsingToolsAsync(() => downloader.DownloadAsync(item.Request, p => OnUi(() => Apply(p)), ct), ct);
         }
         catch (UserFacingException e) { failure = e.Error; }
+        catch (OperationCanceledException) { failure = new UserFacingError(ErrorKind.Cancelled); }
+        // Beklenmeyen hata (disk dolu, izin) işi "sürüyor"da bırakmasın; sıra ilerlesin.
+        catch (Exception e) { failure = new UserFacingError(ErrorKind.Unknown, Details: e.Message); }
         var details = downloader.LastErrorOutput;
         OnUi(() => Finish(item, files, failure, details));
     }

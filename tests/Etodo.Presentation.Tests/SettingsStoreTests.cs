@@ -72,4 +72,16 @@ public class SettingsStoreTests
         new JsonSettingsStore(dir).Save(new AppSettings());
         Assert.True(File.Exists(Path.Combine(dir, "settings.json")));
     }
+
+    [Fact]
+    public void UnwritableFolderDoesNotCrash()
+    {
+        // Klasör yerine dosya: yazma IOException verir (disk dolu, izin yok gibi).
+        var blocker = Path.Combine(Path.GetTempPath(), $"etodo-engel-{Guid.NewGuid():N}");
+        File.WriteAllText(blocker, "x");
+        var store = new Etodo.Presentation.Settings.JsonSettingsStore(blocker);
+        store.Save(new Etodo.Presentation.Settings.AppSettings());
+        store.SaveHistory([]);
+        File.Delete(blocker);
+    }
 }

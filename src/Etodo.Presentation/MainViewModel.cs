@@ -18,6 +18,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly CancellationTokenSource _life = new();
     private AppSettings _settings;
     private IDownloader? _downloader;
+    private IDownloader? _fetcher;
 
     public MainViewModel(ISettingsStore store, IPlatform platform, IToolManager tools,
         Func<ToolPaths, Func<Browser, Task<bool>>, IDownloader> makeDownloader)

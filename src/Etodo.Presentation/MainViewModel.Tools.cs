@@ -40,7 +40,9 @@ public sealed partial class MainViewModel
                 return;
             }
         }
+        // Ön izleme ve indirme ayrı nesnelerle: biri ötekinin hata çıktısını (LastErrorOutput) silmesin.
         _downloader = _makeDownloader(_tools.Paths, AllowCookiesAsync);
+        _fetcher = _makeDownloader(_tools.Paths, AllowCookiesAsync);
         Error = null;
         ToolsState = ToolsState.Ready;
         // Açılışta yalnız 2 günde bir bakılır; bir site bozulursa indirme hatası zaten güncellemeyi tetikler.

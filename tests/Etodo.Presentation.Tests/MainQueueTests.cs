@@ -339,4 +339,46 @@ public class MainQueueTests
         Assert.DoesNotContain("youtube", text);
         Assert.DoesNotContain("gizli-dosya", text);
     }
+
+    [Fact]
+    public async Task PreviewDoesNotOverwriteDownloadErrorDetails()
+    {
+        SynchronizationContext.SetSynchronizationContext(null);
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var m = new MainViewModel(new MemorySettingsStore { Settings = new() { DisclaimerAccepted = true } }, new FakePlatform(), new FakeToolManager(),
+            (_, _) =>
+            {
+                var d = new FakeDownloader();
+                // Gerçek indirici gibi: her çalıştırma kendi çıktısını sıfırdan yazar.
+                d.Fetch = (_, _) => { d.LastErrorOutput = ""; return Task.FromResult<FetchResult>(new FetchResult.Media(Info())); };
+                d.Download = async (_, _, _) =>
+                {
+                    d.LastErrorOutput = "ERROR: indirme";
+                    await gate.Task;
+                    throw new UserFacingException(new UserFacingError(ErrorKind.Unknown));
+                };
+                return d;
+            }) { FetchDelay = TimeSpan.Zero };
+        await m.PrepareToolsAsync();
+        m.Link = YouTube;
+        await WaitFor(() => m.Preview is PreviewState.Media);
+        m.StartDownload();
+        await WaitFor(() => m.IsDownloading);
+        m.Link = "https://youtu.be/Kp4dB2xQ9aZ";
+        await WaitFor(() => m.Preview is PreviewState.Media);
+        gate.SetResult();
+        await WaitFor(() => m.Error is not null);
+        Assert.Equal("ERROR: indirme", m.Error!.Details);
+    }
+
+    [Fact]
+    public async Task UnexpectedErrorFailsJobAndQueueMoves()
+    {
+        var k = await Previewing(SizedInfo());
+        k.Downloader.Download = (_, _, _) => throw new IOException("disk dolu");
+        k.Model.StartDownload();
+        await WaitFor(() => k.Model.Queue.FirstOrDefault()?.State == QueueState.Failed);
+        Assert.False(k.Model.IsBusy);
+        Assert.Equal(ErrorKind.Unknown, k.Model.Error!.Error.Kind);
+    }
 }

@@ -67,7 +67,7 @@ public sealed partial class MainViewModel
     {
         try { await Task.Delay(FetchDelay, ct); }
         catch (OperationCanceledException) { return; }
-        if (_downloader is not { } downloader) return;
+        if (_fetcher is not { } downloader) return;
         var request = MakeRequest(url, site, new MediaFormat.Video(null));
         FetchResult result;
         try

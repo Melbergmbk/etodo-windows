@@ -43,7 +43,15 @@ public sealed class MainWindow : GlassWindow
             }
         };
         Closing += OnClosing;
-        Content = new RootView(model, screenshot);
+        // Yükseklik içeriğe göre ama ekranı aşmaz; sığmazsa içerik kayar. Elle boyutlandırma kapalı:
+        // kenar sürüklenirse WPF içeriğe göre boyutlamayı bırakır ve yeni satırlar kırpılır.
+        ResizeMode = ResizeMode.CanMinimize;
+        MaxHeight = SystemParameters.WorkArea.Height;
+        Content = new ScrollViewer
+        {
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            Focusable = false, Content = new RootView(model, screenshot),
+        };
     }
 
     /// İndirme sürerken kapatılırsa sorulur (Mac'teki çıkış uyarısı); evet denirse araçlar App.OnExit'te sonlandırılır.
