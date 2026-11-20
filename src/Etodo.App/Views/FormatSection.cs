@@ -30,6 +30,7 @@ public sealed class FormatSection : StackPanel
 
     private void Build()
     {
+        var focused = IsKeyboardFocusWithin && System.Windows.Input.Keyboard.FocusedElement is RadioButton { Tag: string tag } ? tag : null;
         Children.Clear();
         var video = _model.FormatKind == FormatKind.Video;
         var kinds = new WrapPanel();
@@ -73,6 +74,8 @@ public sealed class FormatSection : StackPanel
             DockPanel.SetDock(icon, Dock.Left);
             Children.Add(note);
         }
+        if (focused is not null)
+            Dispatcher.BeginInvoke(() => FindChip(this, focused)?.Focus());
     }
 
     private static FrameworkElement Spaced(FrameworkElement e)
@@ -82,12 +85,23 @@ public sealed class FormatSection : StackPanel
     }
 
     /// İki satırlı çip: üstte ad, altta (biliniyorsa) tahmini boyut.
+    private static RadioButton? FindChip(DependencyObject parent, string tag)
+    {
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is RadioButton { Tag: string t } chip && t == tag) return chip;
+            if (FindChip(child, tag) is { } found) return found;
+        }
+        return null;
+    }
+
     private static RadioButton Chip(string label, string? size, bool selected, string group, Action select)
     {
         var content = new StackPanel { Children = { new TextBlock { Text = label, FontWeight = FontWeights.Medium, HorizontalAlignment = HorizontalAlignment.Center } } };
         if (size is not null)
             content.Children.Add(new TextBlock { Text = size, FontSize = 10.5, Opacity = 0.75, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 1, 0, 0) });
-        var chip = new RadioButton { Content = content, IsChecked = selected, GroupName = group, Margin = new Thickness(0, 0, 6, 6) }.Styled("Chip");
+        var chip = new RadioButton { Content = content, IsChecked = selected, GroupName = group, Margin = new Thickness(0, 0, 6, 6), Tag = label }.Styled("Chip");
         Ui.AutomationName(chip, size is null ? label : $"{label}, {size}");
         chip.Checked += (_, _) => { if (!selected) select(); };
         return chip;

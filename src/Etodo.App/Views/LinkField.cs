@@ -70,7 +70,8 @@ public sealed class LinkField : Border
         MouseLeftButtonDown += (_, _) => Focus();
         _box.GotKeyboardFocus += (_, _) => UpdateFocus();
         _box.LostKeyboardFocus += (_, _) => UpdateFocus();
-        model.PropertyChanged += OnChanged;
+        Ui.Listen(this, model, OnChanged);
+        Loaded += (_, _) => UpdateText();
         UpdateText();
     }
 

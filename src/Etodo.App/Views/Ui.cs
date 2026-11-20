@@ -80,5 +80,22 @@ internal static class Ui
         view.Unloaded += (_, _) => source.PropertyChanged -= handler;
     }
 
+    /// Listen'in koleksiyon karşılığı.
+    public static void ListenCollection(FrameworkElement view, System.Collections.Specialized.INotifyCollectionChanged source,
+        System.Collections.Specialized.NotifyCollectionChangedEventHandler handler)
+    {
+        view.Loaded += (_, _) => { source.CollectionChanged -= handler; source.CollectionChanged += handler; };
+        view.Unloaded += (_, _) => source.CollectionChanged -= handler;
+    }
+
+    /// Ekran okuyucuya metni duyurur (bildirim, durum değişikliği).
+    public static void Announce(FrameworkElement element)
+    {
+        System.Windows.Automation.AutomationProperties.SetLiveSetting(element, System.Windows.Automation.AutomationLiveSetting.Polite);
+        (System.Windows.Automation.Peers.UIElementAutomationPeer.FromElement(element)
+            ?? System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(element))
+            ?.RaiseAutomationEvent(System.Windows.Automation.Peers.AutomationEvents.LiveRegionChanged);
+    }
+
     public static bool Animations => SystemParameters.ClientAreaAnimation;
 }

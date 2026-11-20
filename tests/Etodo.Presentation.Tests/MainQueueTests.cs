@@ -139,6 +139,41 @@ public class MainQueueTests
     }
 
     [Fact]
+    public async Task ZeroEtaIsNotShown()
+    {
+        var k = await Previewing(SizedInfo());
+        Action<DownloadProgress>? report = null;
+        k.Downloader.Download = (_, progress, _) => { report = progress; return new TaskCompletionSource<IReadOnlyList<string>>().Task; };
+        k.Model.StartDownload();
+        await WaitFor(() => report is not null);
+        report!(new DownloadProgress(0.97, 2_000_000, 0));
+        Assert.Equal("%97 · 2,0 MB/sn", k.Model.ProgressText);
+    }
+
+    [Fact]
+    public async Task LateProgressOfPreviousDownloadIsIgnored()
+    {
+        var k = await Previewing(SizedInfo());
+        var reports = new List<Action<DownloadProgress>>();
+        var gates = new List<TaskCompletionSource<IReadOnlyList<string>>>();
+        k.Downloader.Download = (_, progress, _) =>
+        {
+            var g = new TaskCompletionSource<IReadOnlyList<string>>(TaskCreationOptions.RunContinuationsAsynchronously);
+            lock (gates) { reports.Add(progress); gates.Add(g); }
+            return g.Task;
+        };
+        k.Model.StartDownload();
+        await WaitFor(() => gates.Count == 1);
+        await Preview(k, Instagram);
+        k.Model.StartDownload();
+        gates[0].SetResult([TempFile()]);
+        await WaitFor(() => gates.Count == 2);
+        Assert.Equal(DownloadPhase.Starting, k.Model.Phase);
+        reports[0](new DownloadProgress(0.6, 1_000_000, 10));
+        Assert.Equal(DownloadPhase.Starting, k.Model.Phase);
+    }
+
+    [Fact]
     public async Task SpeedKeptWhenFractionMissing()
     {
         var k = await Previewing(SizedInfo());

@@ -39,7 +39,13 @@ public sealed class MainView : StackPanel
         _downloads = new DownloadsList(model) { Margin = new Thickness(0, 20, 0, 0) };
         Children.Add(_downloads);
 
-        model.PropertyChanged += OnChanged;
+        Ui.Listen(this, model, OnChanged);
+        // İndir'e basılınca form temizlenir; odak bir sonraki link için kutuya döner.
+        Ui.ListenCollection(this, model.Queue, (_, e) =>
+        {
+            if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add)
+                Dispatcher.BeginInvoke(() => { if (Window.GetWindow(this)?.IsActive == true) _link.Focus(); });
+        });
         Loaded += OnLoaded;
         Update();
     }
@@ -50,6 +56,7 @@ public sealed class MainView : StackPanel
         if (Window.GetWindow(this) is not { } window) return;
         window.PreviewKeyDown -= OnWindowKey;
         window.PreviewKeyDown += OnWindowKey;
+        Update();
         if (_model.Site is not null) _link.Focus();
     }
 

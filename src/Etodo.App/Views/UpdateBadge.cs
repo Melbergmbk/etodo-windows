@@ -19,7 +19,8 @@ public sealed class UpdateBadge : ContentControl
         _open = open;
         Focusable = false;
         VerticalAlignment = VerticalAlignment.Center;
-        model.PropertyChanged += OnChanged;
+        Ui.Listen(this, model, OnChanged);
+        Loaded += (_, _) => Update();
         Update();
     }
 

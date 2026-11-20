@@ -74,6 +74,7 @@ public sealed class RootView : Grid
         if (!ReferenceEquals(_page.Content, next)) _page.Content = next;
         _toastText.Text = _model.Toast ?? "";
         _toast.Visibility = _model.Toast is null ? Visibility.Collapsed : Visibility.Visible;
+        if (_model.Toast is not null) Ui.Announce(_toastText);
     }
 
     private T Reuse<T>(Func<T> make) where T : UIElement => _page.Content as T ?? make();

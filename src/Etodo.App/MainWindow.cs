@@ -67,7 +67,10 @@ public sealed class MainWindow : GlassWindow
     /// İndirme sürerken kapatılırsa sorulur (Mac'teki çıkış uyarısı); evet denirse araçlar App.OnExit'te sonlandırılır.
     private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        // Oturum kapanırken (çıkış/yeniden başlatma) WPF Closing'i çağırmaz; soru yalnız kullanıcı kapatınca çıkar.
         if (ForceFallback || !Model.IsBusy) return;
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
         e.Cancel = !ConfirmDialog.Ask(this, "İndirme sürüyor", "Şimdi çıkarsan indirme yarım kalır.", "Çık", "Vazgeç");
     }
 
@@ -94,7 +97,7 @@ public sealed class MainWindow : GlassWindow
         var model = _settings();
         model.Refresh();
         _settingsWindow = new SettingsWindow(model, openUpdates: _updates is null ? null : () => OpenUpdates(check: true)) { Owner = this };
-        _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        _settingsWindow.Closed += (_, _) => { model.Detach(); _settingsWindow = null; };
         _settingsWindow.Show();
     }
 

@@ -27,6 +27,9 @@ public sealed class SettingsViewModel : ObservableObject
         main.PropertyChanged += OnMainChanged;
     }
 
+    /// Pencere kapanınca çağrılır; ana modele bağlı kalıp her açılışta birikmesin.
+    public void Detach() => _main.PropertyChanged -= OnMainChanged;
+
     /// Hata şeridinin sorun bildirimi (tanı bilgisi) için.
     public MainViewModel Main => _main;
 

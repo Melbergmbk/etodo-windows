@@ -39,8 +39,10 @@ public partial class App : Application
         var smoke = args.Contains("--smoke");
 
         // Tek örnek: ikinci açılış ilk pencereyi öne getirir ve kapanır.
-        _instance = new Mutex(true, InstanceName, out var first);
+        // Sinyal kilitten önce açılır: ikinci açılış kilidi gördüğünde ilk örneğin sinyali zaten tutuyor olur,
+        // ikincinin verdiği sinyal tutamak kapanınca kaybolmaz.
         _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignalName);
+        _instance = new Mutex(true, InstanceName, out var first);
         if (!first)
         {
             _showSignal.Set();

@@ -59,7 +59,9 @@ public sealed class WindowsPlatform : IPlatform, IDisposable
             _tray = new System.Windows.Forms.NotifyIcon { Text = "Etodo" };
             using (var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/Etodo.ico"))?.Stream)
                 if (stream is not null) _tray.Icon = new System.Drawing.Icon(stream);
-            _tray.BalloonTipClicked += (_, _) => Reveal(_lastFiles);
+            _tray.BalloonTipClicked += (_, _) => { Reveal(_lastFiles); _tray.Visible = false; };
+            // Bildirim kapanınca simge bildirim alanından kalkar; çıkışa kadar orada durmaz.
+            _tray.BalloonTipClosed += (_, _) => _tray.Visible = false;
             _tray.MouseClick += (_, _) => Application.Current.MainWindow?.Activate();
         }
         _tray.Visible = true;

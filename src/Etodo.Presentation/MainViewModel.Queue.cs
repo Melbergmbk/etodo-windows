@@ -32,7 +32,7 @@ public sealed partial class MainViewModel
     public string ProgressText => Phase switch
     {
         DownloadPhase.Downloading(var f, var speed, var eta) => string.Join(" · ",
-            new[] { $"%{(int)Math.Round(f * 100)}", speed is { } s ? Formatting.Speed(s) : null, eta is { } e ? Formatting.Eta(e) : null }
+            new[] { $"%{(int)Math.Round(f * 100)}", speed is { } s ? Formatting.Speed(s) : null, eta is { } e && e >= 1 ? Formatting.Eta(e) : null }
                 .OfType<string>()),
         DownloadPhase.FinishingPhase => _running?.Request.Format is MediaFormat.Audio ? "MP3'e dönüştürülüyor…" : "Tamamlanıyor…",
         _ => "Başlıyor…",
@@ -138,7 +138,7 @@ public sealed partial class MainViewModel
         UserFacingError? failure = null;
         try
         {
-            files = await UsingToolsAsync(() => downloader.DownloadAsync(item.Request, p => OnUi(() => Apply(p)), ct), ct);
+            files = await UsingToolsAsync(() => downloader.DownloadAsync(item.Request, p => OnUi(() => { if (_running == item) Apply(p); }), ct), ct);
         }
         catch (UserFacingException e) { failure = e.Error; }
         catch (OperationCanceledException) { failure = new UserFacingError(ErrorKind.Cancelled); }

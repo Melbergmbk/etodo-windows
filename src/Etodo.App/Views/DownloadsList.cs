@@ -36,8 +36,9 @@ public sealed class DownloadsList : StackPanel
         };
         Children.Add(_scroll);
 
-        model.Queue.CollectionChanged += OnQueueChanged;
-        model.PropertyChanged += OnChanged;
+        Ui.ListenCollection(this, model.Queue, OnQueueChanged);
+        Ui.Listen(this, model, OnChanged);
+        Loaded += (_, _) => Build();
         Build();
     }
 
@@ -60,6 +61,7 @@ public sealed class DownloadsList : StackPanel
 
     private void Build()
     {
+        var hadFocus = _rows.IsKeyboardFocusWithin;
         _rows.Children.Clear();
         _runningBar = null;
         _runningText = null;
@@ -70,6 +72,12 @@ public sealed class DownloadsList : StackPanel
         _rows.Margin = new Thickness(0, 0, count > 5 ? 10 : 0, 0);
         _clear.Visibility = _model.HasFinished ? Visibility.Visible : Visibility.Collapsed;
         UpdateRunning();
+        // Odaktaki satır silindiyse odak listenin ilk düğmesine geçer, pencereden kaybolmaz.
+        if (hadFocus)
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (_rows.Children.Count > 0) _rows.MoveFocus(new System.Windows.Input.TraversalRequest(System.Windows.Input.FocusNavigationDirection.First));
+            });
     }
 
     private FrameworkElement QueueRow(QueueItem item)
@@ -92,14 +100,15 @@ public sealed class DownloadsList : StackPanel
                 break;
             default:
                 _runningBar = new ProgressBar { Width = 110, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) }.Styled("Progress.Thin");
+                Ui.AutomationName(_runningBar, $"{item.Title} indirme ilerlemesi");
                 _runningText = Status("");
                 _runningText.Margin = new Thickness(0);
                 info.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0), Children = { _runningBar, _runningText } });
                 break;
         }
         var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        if (item.State == QueueState.Failed) actions.Children.Add(Ui.IconButton("", "Tekrar dene", () => _model.Retry(item.Id)));
-        actions.Children.Add(Ui.IconButton("", item.State == QueueState.Running ? "İptal" : "Listeden çıkar", () => _model.Cancel(item.Id)));
+        if (item.State == QueueState.Failed) actions.Children.Add(Named(Ui.IconButton("", "Tekrar dene", () => _model.Retry(item.Id)), item.Title));
+        actions.Children.Add(Named(Ui.IconButton("", item.State == QueueState.Running ? "İptal" : "Listeden çıkar", () => _model.Cancel(item.Id)), item.Title));
         return Row(null, info, actions);
     }
 
@@ -117,10 +126,19 @@ public sealed class DownloadsList : StackPanel
         show.Padding = new Thickness(10, 2, 10, 2);
         show.MinHeight = 24;
         show.Margin = new Thickness(0, 0, 4, 0);
+        Named(show, record.Title);
         var again = Ui.IconButton("", "Tekrar indir", () => _model.DownloadAgain(record));
         again.IsEnabled = _model.ToolsState == ToolsState.Ready;
+        Named(again, record.Title);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { show, again } };
         return Row(check, info, actions);
+    }
+
+    /// Ekran okuyucu her satırda aynı "İptal"i duymasın: "Başlık: İptal".
+    private static Button Named(Button button, string title)
+    {
+        Ui.AutomationName(button, $"{title}: {button.ToolTip ?? System.Windows.Automation.AutomationProperties.GetName(button)}");
+        return button;
     }
 
     private void UpdateRunning()

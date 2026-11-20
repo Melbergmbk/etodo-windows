@@ -17,6 +17,17 @@ public class SettingsTests
     }
 
     [Fact]
+    public async Task DetachStopsFollowingMain()
+    {
+        var (k, s) = await Settings();
+        var raised = new List<string?>();
+        s.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        s.Detach();
+        k.Model.Browser = Browser.Brave;
+        Assert.Empty(raised);
+    }
+
+    [Fact]
     public async Task ChromiumShowsNote()
     {
         var (_, s) = await Settings();

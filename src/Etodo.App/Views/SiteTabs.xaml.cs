@@ -15,7 +15,8 @@ public partial class SiteTabs : UserControl
     {
         _model = model;
         InitializeComponent();
-        model.PropertyChanged += OnChanged;
+        Ui.Listen(this, model, OnChanged);
+        Loaded += (_, _) => Update();
         Update();
     }
 
