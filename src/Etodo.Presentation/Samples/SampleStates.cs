@@ -31,7 +31,7 @@ public static class SampleStates
     {
         var height = int.Parse(h);
         var codec = height >= 1440 ? "av01.0.12M.08" : "avc1.640028";
-        var bytes = (long)(height * height * 0.25);
+        var bytes = (long)height * height * 270;
         return $$"""{"height":{{height}},"width":{{height * 16 / 9}},"vcodec":"{{codec}}","acodec":"none","filesize":{{bytes}}}""";
     }
 
