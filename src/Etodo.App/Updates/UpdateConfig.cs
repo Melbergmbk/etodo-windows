@@ -5,7 +5,7 @@ namespace Etodo.App.Updates;
 public static class UpdateConfig
 {
     /// Sabit `windows` etiketi; Mac'in "latest" adresinden ayrı.
-    public const string AppcastUrl = "https://github.com/Melbergmbk/etodo/releases/download/windows/appcast.xml";
+    public const string AppcastUrl = "https://github.com/Melbergmbk/etodo/releases/download/win/appcast.xml";
 
     /// Ed25519 açık anahtar (base64).
     public const string PublicKey = "0OKrzNFsfazrSWN/URMtRBiBOIVPMhXVv/QlohEUIZ8=";
