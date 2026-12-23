@@ -14,6 +14,7 @@ public sealed class SparkleAppUpdater : IAppUpdater
 {
     private readonly SparkleUpdater _sparkle;
     private AppCastItem? _item;
+    private (AppCastItem Item, string Path)? _downloaded;
 
     public SparkleAppUpdater()
     {
@@ -23,10 +24,9 @@ public sealed class SparkleAppUpdater : IAppUpdater
             UIFactory = null,
             UserInteractionMode = UserInteractionMode.DownloadNoInstall,
             RelaunchAfterUpdate = false,
-            // Inno Setup: pencere göstermeden kurar ve sonunda uygulamayı yeniden açar.
-            CustomInstallerArguments = "/SILENT /SUPPRESSMSGBOXES /NORESTART",
             TmpDownloadFilePath = Path.Combine(Path.GetTempPath(), "Etodo-guncelleme"),
         };
+        RemoveOldInstallers(_sparkle.TmpDownloadFilePath);
         _sparkle.CloseApplication += () => Application.Current.Dispatcher.Invoke(() => Application.Current.Shutdown());
     }
 
@@ -47,37 +47,63 @@ public sealed class SparkleAppUpdater : IAppUpdater
         }
     }
 
-    public async Task InstallAsync(AppUpdate update, IProgress<double> progress, CancellationToken ct)
+    public async Task DownloadAsync(AppUpdate update, IProgress<double> progress, CancellationToken ct)
     {
-        if (_item is not { } item) throw new InvalidOperationException("Önce güncelleme denetlenmeli.");
-        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (_item is not { } item || item.Version != update.Version) throw new InvalidOperationException("Önce güncelleme denetlenmeli.");
+        var done = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         void OnProgress(object sender, AppCastItem _, NetSparkleUpdater.Events.ItemDownloadProgressEventArgs e) =>
             progress.Report(e.ProgressPercentage / 100.0);
-        void OnFinished(AppCastItem i, string path) =>
-            Application.Current.Dispatcher.BeginInvoke(() => _sparkle.InstallUpdate(i, path));
+        // NetSparkle bu olayı imza doğrulandıktan sonra verir.
+        void OnFinished(AppCastItem _, string path) => done.TrySetResult(path);
         void OnError(AppCastItem _, string? path, Exception e) => done.TrySetException(e);
-        // NetSparkle 3.x bu olayın dönüş değerini kullanmaz (kendi notu).
-        InstallUpdateFailure onInstallFailed = (reason, _) =>
-        {
-            done.TrySetException(new InvalidOperationException(reason.ToString()));
-            return default!;
-        };
+        void OnCorrupt(AppCastItem _, string? path) => done.TrySetException(new InvalidDataException("İmza tutmuyor."));
         _sparkle.DownloadMadeProgress += OnProgress;
         _sparkle.DownloadFinished += OnFinished;
         _sparkle.DownloadHadError += OnError;
-        _sparkle.InstallUpdateFailed += onInstallFailed;
+        _sparkle.DownloadedFileIsCorrupt += OnCorrupt;
         try
         {
             await _sparkle.InitAndBeginDownload(item);
-            // Başarıda uygulama kapanır; bu görev yalnız hata hâlinde biter.
-            await done.Task;
+            _downloaded = (item, await done.Task.WaitAsync(TimeSpan.FromMinutes(30), ct));
         }
         finally
         {
             _sparkle.DownloadMadeProgress -= OnProgress;
             _sparkle.DownloadFinished -= OnFinished;
             _sparkle.DownloadHadError -= OnError;
-            _sparkle.InstallUpdateFailed -= onInstallFailed;
+            _sparkle.DownloadedFileIsCorrupt -= OnCorrupt;
         }
+    }
+
+    public async Task InstallAsync(AppUpdate update, bool relaunch)
+    {
+        if (_downloaded is not { } ready || ready.Item.Version != update.Version) throw new InvalidOperationException("Önce indirilmeli.");
+        // Inno Setup soru sormadan kurar. /NOLAUNCH: kullanıcı uygulamayı kapattıysa kurulumdan sonra açılmaz.
+        _sparkle.CustomInstallerArguments = relaunch
+            ? "/SILENT /SUPPRESSMSGBOXES /NORESTART"
+            : "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOLAUNCH";
+        InstallUpdateFailureReason? failure = null;
+        InstallUpdateFailure onFailed = (reason, _) =>
+        {
+            failure = reason;
+            // NetSparkle 3.x bu olayın dönüş değerini kullanmaz (kendi notu).
+            return default!;
+        };
+        _sparkle.InstallUpdateFailed += onFailed;
+        try { await _sparkle.InstallUpdate(ready.Item, ready.Path); }
+        finally { _sparkle.InstallUpdateFailed -= onFailed; }
+        if (failure is { } f) throw new InvalidOperationException(f.ToString());
+    }
+
+    /// Kurulumu bitmiş eski dosyalar (~54 MB) birikmesin.
+    private static void RemoveOldInstallers(string dir)
+    {
+        try
+        {
+            if (!Directory.Exists(dir)) return;
+            foreach (var file in new DirectoryInfo(dir).GetFiles().Where(f => f.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-3)))
+                file.Delete();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 }

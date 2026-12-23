@@ -10,7 +10,7 @@ public class SettingsTests
 
     private static async Task<(Kit, SettingsViewModel)> Settings(Action<Etodo.Presentation.Tests.Fakes.FakeToolManager>? tools = null)
     {
-        var k = await Ready(tools: tools);
+        var k = await Ready(tools: tools, now: () => Now);
         var s = new SettingsViewModel(k.Model, k.Tools, k.Platform, Path.Combine(Path.GetTempPath(), $"etodo-root-{Guid.NewGuid():N}")) { Now = () => Now };
         s.Refresh();
         return (k, s);

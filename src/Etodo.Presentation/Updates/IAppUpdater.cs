@@ -19,6 +19,9 @@ public interface IAppUpdater
     /// Yeni sürüm yoksa `null`; ağ ya da imza sorununda hata fırlatır.
     Task<AppUpdate?> CheckAsync(CancellationToken ct);
 
-    /// İndirir, doğrular ve kurulumu başlatır (uygulama kapanır).
-    Task InstallAsync(AppUpdate update, IProgress<double> progress, CancellationToken ct);
+    /// İndirir ve imzasını doğrular; kurmaz.
+    Task DownloadAsync(AppUpdate update, IProgress<double> progress, CancellationToken ct);
+
+    /// İndirilmiş kurulumu başlatır (uygulama kapanır). `relaunch`: kurulum bitince uygulama yeniden açılsın mı.
+    Task InstallAsync(AppUpdate update, bool relaunch);
 }

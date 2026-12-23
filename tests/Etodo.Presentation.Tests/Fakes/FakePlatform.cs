@@ -10,6 +10,7 @@ public sealed class FakePlatform : IPlatform
     public List<IReadOnlyList<string>> Revealed { get; } = [];
     public List<string> Opened { get; } = [];
     public List<IReadOnlyList<string>> Notified { get; } = [];
+    public List<(string Title, string Text)> Announced { get; } = [];
     public List<string> Copied { get; } = [];
     public bool IsAppActive { get; set; } = true;
     public string OsDescription => "Windows 11 (26100)";
@@ -21,5 +22,6 @@ public sealed class FakePlatform : IPlatform
     public void OpenFolder(string path) => Opened.Add(path);
     public string? PickFolder(string initial) => NextPickedFolder;
     public void NotifyDone(IReadOnlyList<string> files) => Notified.Add(files);
+    public void Notify(string title, string text) => Announced.Add((title, text));
     public void CopyText(string text) => Copied.Add(text);
 }

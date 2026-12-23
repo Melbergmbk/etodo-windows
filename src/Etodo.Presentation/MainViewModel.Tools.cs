@@ -46,7 +46,7 @@ public sealed partial class MainViewModel
         Error = null;
         ToolsState = ToolsState.Ready;
         // Açılışta yalnız 2 günde bir bakılır; bir site bozulursa indirme hatası zaten güncellemeyi tetikler.
-        if (missing.Count == 0 && UpdateSchedule.ShouldCheck(_tools.LastCheck(), DateTimeOffset.Now))
+        if (missing.Count == 0 && UpdateSchedule.ShouldCheck(_tools.LastCheck(), Now()))
             _ = UpdateToolsAsync(announce: true);
         _periodic ??= RunPeriodicAsync();
     }

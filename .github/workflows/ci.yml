@@ -207,3 +207,97 @@ jobs:
           name: sihirbaz
           path: sihirbaz
           if-no-files-found: ignore
+
+  # Gerçek eski → yeni güncelleme: geçici anahtar ve yerel adresle iki sürüm derlenir.
+  update:
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: İki sürümü hazırla
+        shell: pwsh
+        run: |
+          dotnet tool install --global NetSparkleUpdater.Tools.AppCastGenerator | Out-Null
+          $keys = Join-Path $env:RUNNER_TEMP "anahtar"
+          netsparkle-generate-appcast --generate-keys --key-path $keys | Out-Null
+          $public = (Get-Content (Get-ChildItem $keys -Filter *.pub).FullName -Raw).Trim()
+          $config = "src/Etodo.App/Updates/UpdateConfig.cs"
+          $text = Get-Content $config -Raw
+          $text = $text -replace 'AppcastUrl = "[^"]*"', 'AppcastUrl = "http://127.0.0.1:8765/appcast.xml"'
+          $text = $text -replace 'PublicKey = "[^"]*"', "PublicKey = `"$public`""
+          Set-Content $config $text -Encoding utf8
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          foreach ($n in 1, 2) {
+            dotnet publish src/Etodo.App -c Release -r win-x64 --self-contained -p:BuildNumber=$n -o "publish$n"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            & $iscc /Q "/DAppVersion=0.1.0.$n" "/DSourceDir=$pwd\publish$n" installer\Etodo.iss
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+          New-Item -ItemType Directory -Force yayin | Out-Null
+          Copy-Item installer\Output\Etodo-Setup-0.1.0.2.exe yayin
+          netsparkle-generate-appcast -b yayin -e exe -a yayin -u "http://127.0.0.1:8765/" -n Etodo -o windows --file-version 0.1.0.2 --key-path $keys
+          Get-ChildItem yayin | Select-Object Name, Length | Format-Table -AutoSize
+          if (-not (Test-Path yayin/appcast.xml.signature)) { exit 1 }
+      - name: Eski sürümden yenisine geç
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+          $server = Start-Process python -ArgumentList "-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "yayin" -PassThru -RedirectStandardError "$env:RUNNER_TEMP\http.log" -RedirectStandardOutput "$env:RUNNER_TEMP\http-out.log"
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\Etodo\Etodo.exe"
+          $settings = Join-Path $env:LOCALAPPDATA "Etodo\settings.json"
+          function Version { try { (Get-Item $exe -ErrorAction Stop).VersionInfo.FileVersion } catch { "" } }
+          function Wait-Until($what, $seconds, $test) {
+            for ($i = 0; $i -lt $seconds * 2; $i++) { if (& $test) { "$what ($([int]($i / 2)) sn)"; return }; Start-Sleep -Milliseconds 500 }
+            Get-Content "$env:RUNNER_TEMP\http.log" -ErrorAction SilentlyContinue
+            Get-Process | Where-Object ProcessName -match "Etodo|cmd" | Format-Table Id, ProcessName | Out-String
+            throw "Olmadı: $what"
+          }
+          function Install-Old {
+            $p = Start-Process "installer\Output\Etodo-Setup-0.1.0.1.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOLAUNCH" -Wait -PassThru
+            if ($p.ExitCode -ne 0 -or (Version) -ne "0.1.0.1") { throw "Eski sürüm kurulamadı: $(Version)" }
+          }
+          function Find($name) {
+            $root = [Windows.Automation.AutomationElement]::RootElement
+            $c = New-Object Windows.Automation.PropertyCondition ([Windows.Automation.AutomationElement]::NameProperty), $name
+            foreach ($w in $root.FindAll("Children", [Windows.Automation.Condition]::TrueCondition)) {
+              if ($w.Current.Name -ne "Etodo") { continue }
+              $hit = $w.FindFirst("Subtree", $c)
+              if ($hit) { return $hit }
+            }
+          }
+          function Click($name) {
+            Wait-Until "'$name' göründü" 40 { Find $name }
+            (Find $name).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+          }
+
+          "--- 1) Kendiliğinden: arka planda iner, uygulama kapanınca kurulur"
+          Install-Old
+          $app = Start-Process $exe -PassThru
+          Wait-Until "Hazır haberi" 60 { Find "Yeni sürüm hazır; Etodo kapanınca kurulacak" }
+          if ((Version) -ne "0.1.0.1") { throw "Uygulama açıkken kuruldu" }
+          $app.Refresh(); $app.CloseMainWindow() | Out-Null
+          Wait-Until "Yeni sürüm kuruldu" 90 { (Version) -eq "0.1.0.2" }
+          Wait-Until "Kurulum bitti" 60 { -not (Get-Process "Etodo-Setup*" -ErrorAction SilentlyContinue) }
+          Start-Sleep -Seconds 3
+          if (Get-Process Etodo -ErrorAction SilentlyContinue) { throw "Kullanıcı kapattığı hâlde uygulama yeniden açıldı" }
+          $app = Start-Process $exe -PassThru
+          Wait-Until "Güncellendi haberi" 20 { Find "Etodo güncellendi: 0.1.0 (2)" }
+          $app.Refresh(); $app.CloseMainWindow() | Out-Null
+          if (-not $app.WaitForExit(15000)) { throw "Uygulama kapanmadı" }
+
+          "--- 2) Elle: rozet → Şimdi güncelle → yeniden açılır"
+          Install-Old
+          $app = Start-Process $exe -PassThru
+          Click "Yeni sürüm var"
+          Click "Şimdi güncelle"
+          Wait-Until "Yeni sürüm kuruldu" 90 { (Version) -eq "0.1.0.2" }
+          Wait-Until "Uygulama yeniden açıldı" 60 { Get-Process Etodo -ErrorAction SilentlyContinue }
+          Get-Content $settings
+          Stop-Process -Name Etodo -Force
+          Stop-Process -Id $server.Id -Force
+          "Güncelleme denemesi geçti."

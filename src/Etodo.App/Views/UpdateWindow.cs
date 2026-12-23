@@ -61,7 +61,9 @@ public sealed class UpdateWindow : GlassWindow
         }
 
         _body.Children.Add(Heading("Yeni sürüm var"));
-        _body.Children.Add(Paragraph($"Etodo {update.DisplayVersion} indirilip kurulacak; uygulama kapanıp yeniden açılır."));
+        _body.Children.Add(Paragraph(_model.IsReady
+            ? $"Etodo {update.DisplayVersion} hazır. Şimdi güncellersen uygulama kapanıp yeniden açılır; yoksa Etodo'yu kapatınca kendiliğinden kurulur."
+            : $"Etodo {update.DisplayVersion} indirilip kurulacak; uygulama kapanıp yeniden açılır."));
         if (update.Notes is { } notes)
         {
             var text = Paragraph(notes);

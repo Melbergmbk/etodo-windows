@@ -34,6 +34,7 @@ public sealed partial class MainViewModel : ObservableObject
         InitQueue();
     }
 
+    public Func<DateTimeOffset> Now { get; init; } = () => DateTimeOffset.Now;
     public TimeSpan FetchDelay { get; init; } = TimeSpan.FromMilliseconds(400);
     public TimeSpan ToastDuration { get; init; } = TimeSpan.FromSeconds(4);
     public TimeSpan PeriodicInterval { get; init; } = UpdateSchedule.Interval;
@@ -58,6 +59,12 @@ public sealed partial class MainViewModel : ObservableObject
     {
         get => _settings.LastAppUpdateCheck;
         set => Change(s => s with { LastAppUpdateCheck = value });
+    }
+
+    public string? LastRunVersion
+    {
+        get => _settings.LastRunVersion;
+        set => Change(s => s with { LastRunVersion = value });
     }
 
     public ShownError? Error { get; private set => SetProperty(ref field, value); }
@@ -88,6 +95,13 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     private int _toastVersion;
+
+    /// Pencere öndeyse içinde kısa bir not, değilse Windows bildirimi.
+    public void Announce(string toast, string title, string text)
+    {
+        if (_platform.IsAppActive) ShowToast(toast);
+        else _platform.Notify(title, text);
+    }
 
     private void ShowToast(string text)
     {

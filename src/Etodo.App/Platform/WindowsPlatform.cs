@@ -47,26 +47,32 @@ public sealed class WindowsPlatform : IPlatform, IDisposable
     }
 
     private System.Windows.Forms.NotifyIcon? _tray;
-    private IReadOnlyList<string> _lastFiles = [];
+    private Action? _onTrayClick;
 
     /// Uygulama arkadayken bildirim alanından "İndirme bitti" balonu; tıklanınca dosya Dosya Gezgini'nde gösterilir.
     public void NotifyDone(IReadOnlyList<string> files)
     {
         if (files.Count == 0) return;
-        _lastFiles = files;
+        ShowBalloon("İndirme bitti", files.Count == 1 ? Path.GetFileName(files[0]) : $"{files.Count} dosya", () => Reveal(files));
+    }
+
+    public void Notify(string title, string text) => ShowBalloon(title, text, () => Application.Current.MainWindow?.Activate());
+
+    private void ShowBalloon(string title, string text, Action onClick)
+    {
+        _onTrayClick = onClick;
         if (_tray is null)
         {
             _tray = new System.Windows.Forms.NotifyIcon { Text = "Etodo" };
             using (var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/Etodo.ico"))?.Stream)
                 if (stream is not null) _tray.Icon = new System.Drawing.Icon(stream);
-            _tray.BalloonTipClicked += (_, _) => { Reveal(_lastFiles); _tray.Visible = false; };
+            _tray.BalloonTipClicked += (_, _) => { _onTrayClick?.Invoke(); _tray.Visible = false; };
             // Bildirim kapanınca simge bildirim alanından kalkar; çıkışa kadar orada durmaz.
             _tray.BalloonTipClosed += (_, _) => _tray.Visible = false;
             _tray.MouseClick += (_, _) => Application.Current.MainWindow?.Activate();
         }
         _tray.Visible = true;
-        var name = files.Count == 1 ? Path.GetFileName(files[0]) : $"{files.Count} dosya";
-        _tray.ShowBalloonTip(5000, "İndirme bitti", name, System.Windows.Forms.ToolTipIcon.None);
+        _tray.ShowBalloonTip(5000, title, text, System.Windows.Forms.ToolTipIcon.None);
     }
 
     /// Çıkışta simge bildirim alanında asılı kalmasın.

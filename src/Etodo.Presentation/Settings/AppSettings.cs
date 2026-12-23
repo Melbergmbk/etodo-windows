@@ -16,4 +16,6 @@ public sealed record AppSettings
     public IReadOnlyList<string> RecentFolders { get; init; } = [];
     /// Uygulama güncellemesinin son başarılı kontrolü (rozetin "gecikti" hâli için).
     public DateTimeOffset? LastAppUpdateCheck { get; init; }
+    /// En son açılan sürüm; değişmişse "güncellendi" haberi verilir.
+    public string? LastRunVersion { get; init; }
 }

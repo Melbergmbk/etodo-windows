@@ -34,7 +34,7 @@ internal static class Samples
 
     public sealed record Kit(MainViewModel Model, FakeToolManager Tools, FakeDownloader Downloader, MemorySettingsStore Store, FakePlatform Platform);
 
-    public static Kit Make(AppSettings? settings = null, Action<FakeToolManager>? tools = null)
+    public static Kit Make(AppSettings? settings = null, Action<FakeToolManager>? tools = null, Func<DateTimeOffset>? now = null)
     {
         // Gerçek pencerede değişiklikler tek iş parçacığında sırayla işlenir; testte de sıralı kalsın diye bağlam yok.
         SynchronizationContext.SetSynchronizationContext(null);
@@ -45,6 +45,7 @@ internal static class Samples
         var p = new FakePlatform();
         var m = new MainViewModel(store, p, t, (_, before) => { d.BeforeCookies = before; return d; })
         {
+            Now = now ?? (() => DateTimeOffset.Now),
             FetchDelay = TimeSpan.Zero,
             ToastDuration = TimeSpan.FromSeconds(30),
             PeriodicInterval = TimeSpan.FromHours(1),
@@ -52,9 +53,9 @@ internal static class Samples
         return new(m, t, d, store, p);
     }
 
-    public static async Task<Kit> Ready(AppSettings? settings = null, Action<FakeToolManager>? tools = null)
+    public static async Task<Kit> Ready(AppSettings? settings = null, Action<FakeToolManager>? tools = null, Func<DateTimeOffset>? now = null)
     {
-        var k = Make(settings, tools);
+        var k = Make(settings, tools, now);
         await k.Model.PrepareToolsAsync();
         Assert.Equal(ToolsState.Ready, k.Model.ToolsState);
         return k;

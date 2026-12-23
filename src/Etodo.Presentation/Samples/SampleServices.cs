@@ -26,6 +26,7 @@ internal sealed class SamplePlatform(string root) : IPlatform
     public void OpenFolder(string path) { }
     public string? PickFolder(string initial) => null;
     public void NotifyDone(IReadOnlyList<string> files) { }
+    public void Notify(string title, string text) { }
     public bool IsAppActive => true;
     public void CopyText(string text) { }
     public string OsDescription => "Windows 11 (26100)";
@@ -81,5 +82,7 @@ internal sealed class SampleAppUpdater : IAppUpdater
     public Task<AppUpdate?> CheckAsync(CancellationToken ct) =>
         Task.FromResult<AppUpdate?>(new AppUpdate("0.1.0.7", "Instagram galerilerinde fotoğraf sırası düzeltildi.\nİndirme listesi daha hızlı açılıyor."));
 
-    public Task InstallAsync(AppUpdate update, IProgress<double> progress, CancellationToken ct) => Task.Delay(Timeout.Infinite, ct);
+    public Task DownloadAsync(AppUpdate update, IProgress<double> progress, CancellationToken ct) => Task.CompletedTask;
+
+    public Task InstallAsync(AppUpdate update, bool relaunch) => Task.CompletedTask;
 }

@@ -9,6 +9,7 @@ public interface IPlatform
     void OpenFolder(string path);
     string? PickFolder(string initial);
     void NotifyDone(IReadOnlyList<string> files);
+    void Notify(string title, string text);
     bool IsAppActive { get; }
     void CopyText(string text);
     string OsDescription { get; }

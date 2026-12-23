@@ -63,10 +63,19 @@ public partial class App : Application
         var updates = smoke ? null : new UpdateViewModel(main, new SparkleAppUpdater());
         var window = new MainWindow(main, settings: () => new SettingsViewModel(main, tools, platform, root),
             updates: updates, version: platform.AppVersion);
-        window.Closed += (_, _) => Shutdown();
+        window.Closed += async (_, _) =>
+        {
+            // Hazır yeni sürüm varsa kurulum, uygulama kapanır kapanmaz başlar; takılırsa kapanmayı bekletmez.
+            if (updates is not null) await Task.WhenAny(updates.InstallOnExitAsync(), Task.Delay(TimeSpan.FromSeconds(10)));
+            Shutdown();
+        };
         MainWindow = window;
         window.Show();
-        if (updates is not null) _ = updates.BackgroundLoopAsync(TimeSpan.FromDays(1), _life.Token);
+        if (updates is not null)
+        {
+            updates.AnnounceIfUpdated(platform.AppVersion);
+            _ = updates.BackgroundLoopAsync(TimeSpan.FromHours(6), _life.Token);
+        }
 
         // CI duman testi: pencere açılıp çizildiyse kendini kapatır.
         if (smoke)
