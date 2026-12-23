@@ -106,7 +106,9 @@ Windows'ta bu tarayıcılar giriş bilgilerini kilitler; Instagram gibi giriş i
 Etodo hem kendisini hem indirme araçlarını güncel tutar.
 
 ### Etodo'nun kendisi
-Yeni sürüm çıkınca pencerenin sağ üstünde **Yeni sürüm** rozeti belirir. Tıkla, **Şimdi güncelle**'ye bas; Etodo yeni sürümü indirir, kurar ve kendini yeniden açar. Beklemeden bakmak için dişli → **Güncellemeleri Kontrol Et…**
+Yeni sürüm arka planda kendiliğinden iner; hazır olunca Etodo haber verir ve **uygulamayı kapattığında** kurulur. Bir sonraki açılışta yeni sürümle devam edersin. Beklemek istemezsen sağ üstteki **Yeni sürüm** rozetine tıkla, **Şimdi güncelle**'ye bas. Süren bir indirme asla yarıda kesilmez.
+
+> 0.1.0 (1) sürümünü kullanıyorsan bir kereliğine rozetten **Şimdi güncelle**'ye basman ya da kurulum dosyasını yeniden indirip çalıştırman gerekir; sonrası kendiliğinden olur.
 
 <p align="center"><img src="docs/yeni-surum.png" width="520" alt="Başlık çubuğundaki Yeni sürüm rozeti"></p>
 
